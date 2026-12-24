@@ -16,6 +16,7 @@ Thumbs.db
 # Temporary runtime outputs
 *.tmp
 tmp/
+.discussing-room/
 
 # Note: logs/ IS intentionally tracked so Exp 1-21 raw baseline logs remain auditable.
 # External community submissions should go under community_results/ with large raw traces hosted externally.
