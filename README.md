@@ -1,6 +1,11 @@
 # DiscussingRoom
 
-> **English** | [简体中文 (README.zh-CN.md)](./README.zh-CN.md)
+[![CI](https://github.com/Palladium-Szwejk/DiscussingRoom/actions/workflows/ci.yml/badge.svg)](https://github.com/Palladium-Szwejk/DiscussingRoom/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+[![Dependencies: Zero](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](./package.json)
+[![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-blue.svg)](./package.json)
+
+> **English** | [简体中文 (README.zh-CN.md)](./README.zh-CN.md) | [Community Scoreboard](./community_results/README.md)
 
 **DiscussingRoom** is a zero-dependency Node.js research lab and multi-agent orchestration engine (`src/engine/`) investigating one unifying question:
 
@@ -35,39 +40,57 @@ Full per-experiment breakdown & links: **[reports/RESULTS_HIGHLIGHTS.md](./repor
 
 ---
 
-## Experiment With Multi-Agent Self-Organization
+## Reproduce or Break It Yourself (Zero Dependencies)
 
-Requires **Node.js >= 20**. Zero `npm install` needed.
+Requires **Node.js >= 20**. No `npm install` needed. **Negative results and falsifications get equal credit on the [Community Reproduction Scoreboard](./community_results/README.md).**
 
-### 1. Plug your own models into `DiscussingRoomEngine` (15 lines)
+### 1. Reproduce `Exp 17` in 1 Command (Ollama / vLLM / OpenAI-Compatible API)
 
-Connect any local model (`Ollama`, `vLLM`) or API endpoint to test `P4_discussing_room_engine` (parallel scouts + `RevocableBlackboard` + `VerifierGate` + sparse escalation) on the dual-track `benchmarks/` suite:
+```bash
+# Dry run offline first (no network, no API key required)
+npm run reproduce:exp17 -- --dry-run --tasks=M1,C4 --protocols=P1,P3,P4
+
+# Run against local Ollama (auto-records real API tokens, SHA-256 trace, Wilson CI, and validated v1.0 JSON)
+npm run reproduce:exp17 -- --weak=qwen3:4b --strong=qwen3:32b --provider=ollama --protocols=P1,P3,P4
+
+# Or any remote OpenAI-compatible endpoint (API key is never logged or saved)
+$env:OPENAI_BASE_URL="https://api.example.com/v1"
+$env:OPENAI_API_KEY="sk-..."
+npm run reproduce:exp17 -- --weak=small-model --strong=large-model --provider=custom --protocols=P1,P3,P4
+```
+
+Then validate and open a PR pasting the printed scoreboard row into [community_results/README.md](./community_results/README.md):
+
+```bash
+npm run validate:community
+```
+
+### 2. Use `DiscussingRoomEngine` Directly in Your Own Code
 
 ```js
-import { DiscussingRoomEngine } from './src/engine/index.js';
+import { DiscussingRoomEngine, createOpenAICompatibleAdapter } from './src/engine/index.js';
 import { MATH_TASKS } from './benchmarks/mathTrack.js';
 
+const adapter = createOpenAICompatibleAdapter({
+  baseUrl: 'http://127.0.0.1:11434/v1', // Ollama default (or vLLM / OpenAI-compatible)
+  temperature: 0,
+});
+
 const engine = new DiscussingRoomEngine({
-  adapter: {
-    async call({ role, model, prompt, task, stage }) {
-      // Replace with your fetch() call to Ollama / vLLM / OpenAI-compatible API
-      const reply = await callYourModel({ model, prompt });
-      return { reply, wallClockMs: 0 };
-    },
-  },
-  config: { heliumModel: 'qwen3-4b', carbonModel: 'qwen3-32b' },
+  adapter,
+  config: { heliumModel: 'qwen3:4b', carbonModel: 'qwen3:32b' },
 });
 
 const outcome = await engine.runTask(MATH_TASKS[0], 'P4_discussing_room_engine');
-console.log(outcome);
+console.log(outcome.verifierResult, outcome.escalated, outcome.blackboardStats);
 ```
 
-### 2. Explore self-organization & protocol evolution locally (no API needed)
+### 3. Run Self-Organization & Protocol Evolution Locally (30 Seconds, No API Needed)
 
 ```bash
 npm run serve             # Interactive dual-graph visualizer (http://127.0.0.1:3456)
 npm run bench:check       # Verify dual-track 8-task benchmark uniqueness & isolation
-npm test                  # Run full suite (35 checks: determinism, gradients, engine, reports)
+npm test                  # Run full suite (determinism, gradients, adapter, engine, reports)
 
 npm run exp:rl-topo       # Exp 6:  REINFORCE macro topology evolution
 npm run exp:dynamic       # Exp 8:  Label-free epistemic GRPO with dynamic rewiring
@@ -76,14 +99,6 @@ npm run exp:ablation      # Exp 18: 6-group neural ablation of P4
 npm run exp:latent        # Exp 19: Pure-JS LatentMAS (iso-FLOP A/B/C/D, sharded, hetero)
 npm run exp:boundary      # Exp 20: Cognitive unit boundaries & Three-Bus routing
 npm run exp:evolve-proto  # Exp 21: Frozen base units + Dr.GRPO self-evolving protocol
-```
-
-### 3. Submit auditable external results (positive OR negative!)
-
-Follow [docs/RESULT_EXCHANGE_SPEC.md](./docs/RESULT_EXCHANGE_SPEC.md) to benchmark your own models and hardware, validate locally, and open a PR under `community_results/`:
-
-```bash
-npm run validate:result -- schemas/example_submission_exp17.json
 ```
 
 ---
@@ -100,18 +115,18 @@ DiscussingRoom is designed to be pushed further by independent labs and builders
 
 **Claimable Tasks** (full specs in [docs/GITHUB_ISSUE_DRAFTS.md](./docs/GITHUB_ISSUE_DRAFTS.md) · research mapping in [docs/RESEARCH_QUESTIONS.md](./docs/RESEARCH_QUESTIONS.md)):
 
-| Issue | Track | Hardware / Difficulty |
-|---|---|---|
-| **#1** Re-run `Exp 17` on pinned open-weight models + real tokenizers | Reproduction | 8–24 GB VRAM · Medium |
-| **#2** Add `20+`-file code benchmarks breaking `8/8` solo ceiling | Benchmark | CPU + LLM calibration · Med–Hard |
-| **#3** Replicate `Exp 19` (`LatentMAS` iso-FLOP `B vs D`) on `4B–8B` LLMs | Research | 16–48 GB VRAM · Hard |
-| **#4** Multi-seed sweeps & Wilson CIs for `Exp 18–21` & report generator | Statistics | CPU only · Good first issue |
-| **#5** Anti-Goodharting natural-language epistemic rewards | RL / Safety | LLM / GPU · Hard |
-| **#6** Live-LLM ablation of `RevocableBlackboard` / `VerifierGate` / scouts | Ablation | API / GPU · Medium |
-| **#7** Cross-model KV adapters (`Hybrid-LatentMAS`) | Research | GPU (PyTorch) · Hard |
-| **#8** Optional Dr.GRPO `ProtocolController` in `src/engine/` | Engine | CPU + LLM · Med–Hard |
-| **#9** Zero-dep `fetch` OpenAI-compatible / Ollama / vLLM adapter | DX / Engine | CPU · Good first issue |
-| **#10** Live-LLM Byzantine / gossip stress test (`N=16–64`) | Security / Scale | High-throughput `vLLM` · Hard |
+| Issue | Track | Hardware / Difficulty | Claim |
+|---|---|---|---|
+| **#1** Re-run `Exp 17` on pinned open-weight models + real tokenizers | Reproduction | 8–24 GB VRAM · Medium | [Open Issue](https://github.com/Palladium-Szwejk/DiscussingRoom/issues/new?template=reproduction_report.md&title=%5BReproduction%5D+Exp+17+open-weight+models) |
+| **#2** Add `20+`-file code benchmarks breaking `8/8` solo ceiling | Benchmark | CPU + LLM calibration · Med–Hard | [Open Issue](https://github.com/Palladium-Szwejk/DiscussingRoom/issues/new?template=new_benchmark_task.md&title=%5BBenchmark%5D+20%2B-file+code+task) |
+| **#3** Replicate `Exp 19` (`LatentMAS` iso-FLOP `B vs D`) on `4B–8B` LLMs | Research | 16–48 GB VRAM · Hard | [Open Issue](https://github.com/Palladium-Szwejk/DiscussingRoom/issues/new?template=reproduction_report.md&title=%5BReproduction%5D+Exp+19+LatentMAS+4B-8B) |
+| **#4** Multi-seed sweeps & Wilson CIs for `Exp 18–21` & report generator | Statistics | CPU only · Good first issue | [Open Issue](https://github.com/Palladium-Szwejk/DiscussingRoom/issues/new?title=Multi-seed+sweeps+and+Wilson+CIs+for+Exp+18-21) |
+| **#5** Anti-Goodharting natural-language epistemic rewards | RL / Safety | LLM / GPU · Hard | [Open Issue](https://github.com/Palladium-Szwejk/DiscussingRoom/issues/new?title=Anti-Goodharting+NL+epistemic+rewards) |
+| **#6** Live-LLM ablation of `RevocableBlackboard` / `VerifierGate` / scouts | Ablation | API / GPU · Medium | [Open Issue](https://github.com/Palladium-Szwejk/DiscussingRoom/issues/new?template=reproduction_report.md&title=%5BReproduction%5D+Exp+18+live-LLM+ablation) |
+| **#7** Cross-model KV adapters (`Hybrid-LatentMAS`) | Research | GPU (PyTorch) · Hard | [Open Issue](https://github.com/Palladium-Szwejk/DiscussingRoom/issues/new?title=Cross-model+KV+adapters+Hybrid-LatentMAS) |
+| **#8** Optional Dr.GRPO `ProtocolController` in `src/engine/` | Engine | CPU + LLM · Med–Hard | [Open Issue](https://github.com/Palladium-Szwejk/DiscussingRoom/issues/new?title=Pluggable+Dr.GRPO+ProtocolController) |
+| **#9** Zero-dep `fetch` OpenAI-compatible / Ollama / vLLM adapter | DX / Engine | Shipped (`src/engine/adapters/`) | [Scoreboard](./community_results/README.md) |
+| **#10** Live-LLM Byzantine / gossip stress test (`N=16–64`) | Security / Scale | High-throughput `vLLM` · Hard | [Open Issue](https://github.com/Palladium-Szwejk/DiscussingRoom/issues/new?template=reproduction_report.md&title=%5BReproduction%5D+Byzantine+gossip+N16-64) |
 
 ---
 
@@ -155,13 +170,15 @@ Full reproducibility instructions live in [docs/REPRODUCIBILITY.md](./docs/REPRO
 
 - `Blueprint.md`, `Blueprint.zh-CN.md`, `ROADMAP.md` — structured English blueprint (with Mermaid dual-graph diagram), original Chinese blueprint, and Exp 18–21 roadmap.
 - `reports/` — **[RESULTS_HIGHLIGHTS.md](./reports/RESULTS_HIGHLIGHTS.md)** (English executive summary), **[experiment_report.md](./reports/experiment_report.md)** (full Chinese technical report), and **[实验解读.md](./reports/实验解读.md)** (plain-language Chinese guide).
-- `src/` — zero-dependency simulation core, RL trainers, mini-Transformer, `src/engine/` multi-agent orchestrator, report generators, and result validator.
+- `src/` — zero-dependency simulation core, RL trainers, mini-Transformer, `src/engine/` orchestrator (with `adapters/openaiCompatible.js`), `runCommunityBench.js` 1-command runner, report generators, and result validator.
+- `community_results/` — **[Reproduction & Falsification Scoreboard](./community_results/README.md)** accepting validated external JSON submissions (positive and negative).
+- `.github/` — CI workflow (Node 20 & 22), reproduction/benchmark issue templates, and PR checklist.
 - `benchmarks/` — 4 exact math tasks (`mathTrack.js`) and 4 multi-file Node.js debugging tasks (`code_tasks/`).
 - `logs/` — unmodified raw experimental records for Exp 1–21 (`15.74 MB`, 32 files).
 - `public/` — zero-dependency browser visualizer served by `src/server.js`.
 - `schemas/` — v1.0 Experiment Result Exchange JSON Schema and worked example.
 - `docs/` — [RESEARCH_QUESTIONS.md](./docs/RESEARCH_QUESTIONS.md), [REPRODUCIBILITY.md](./docs/REPRODUCIBILITY.md), [LIMITATIONS.md](./docs/LIMITATIONS.md), [RELATED_WORK.md](./docs/RELATED_WORK.md), [RESULT_EXCHANGE_SPEC.md](./docs/RESULT_EXCHANGE_SPEC.md), [GITHUB_ISSUE_DRAFTS.md](./docs/GITHUB_ISSUE_DRAFTS.md), [OPEN_SOURCE_READINESS_REPORT.md](./docs/OPEN_SOURCE_READINESS_REPORT.md).
-- `test/sim.test.js` — Node built-in test runner suite (`35` checks).
+- `test/sim.test.js` — Node built-in test runner suite (`37` checks).
 
 ## Contributing & License
 

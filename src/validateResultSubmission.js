@@ -246,7 +246,7 @@ export function validateSubmission(doc) {
   return { valid: errors.length === 0, errors };
 }
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const target = process.argv[2];
   if (!target) {
     console.error('Usage: node src/validateResultSubmission.js <path-to-submission.json>');

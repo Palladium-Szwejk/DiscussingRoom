@@ -23,6 +23,22 @@ export class TelemetryLedger {
     const promptChars = Number(entry.promptChars ?? 0);
     const replyChars = Number(entry.replyChars ?? 0);
     const model = String(entry.model ?? 'unknown');
+    const tier =
+      entry.tier === 'carbon' || entry.tier === 'helium'
+        ? entry.tier
+        : isCarbonModel(model)
+          ? 'carbon'
+          : 'helium';
+    const hasExactTokens =
+      typeof entry.inputTokens === 'number' &&
+      Number.isFinite(entry.inputTokens) &&
+      entry.inputTokens >= 0 &&
+      typeof entry.outputTokens === 'number' &&
+      Number.isFinite(entry.outputTokens) &&
+      entry.outputTokens >= 0;
+    const estInputTokens = hasExactTokens ? Math.round(entry.inputTokens) : estimateTokens(promptChars);
+    const estOutputTokens = hasExactTokens ? Math.round(entry.outputTokens) : estimateTokens(replyChars);
+    const tokenCountingMethod = hasExactTokens ? 'api_usage' : 'char_estimate';
     this.calls.push({
       protocol: String(entry.protocol),
       taskId: String(entry.taskId),
@@ -30,12 +46,14 @@ export class TelemetryLedger {
       round: Number(entry.round ?? 1),
       role: String(entry.role ?? 'worker'),
       model,
-      tier: isCarbonModel(model) ? 'carbon' : 'helium',
+      tier,
       promptChars,
       replyChars,
-      estInputTokens: estimateTokens(promptChars),
-      estOutputTokens: estimateTokens(replyChars),
-      estTotalTokens: estimateTokens(promptChars) + estimateTokens(replyChars),
+      ...(hasExactTokens ? { inputTokens: estInputTokens, outputTokens: estOutputTokens } : {}),
+      tokenCountingMethod,
+      estInputTokens,
+      estOutputTokens,
+      estTotalTokens: estInputTokens + estOutputTokens,
       wallClockMs: Number(entry.wallClockMs ?? 0),
       verifierPassed: entry.verifierPassed ?? null,
       revocationsTriggered: Number(entry.revocationsTriggered ?? 0),
@@ -73,6 +91,8 @@ export class TelemetryLedger {
       .filter((c) => c.tier === 'carbon')
       .reduce((acc, c) => acc + c.estTotalTokens, 0);
     const totalTokens = heliumTokens + carbonTokens;
+    const exactTokenCalls = pCalls.filter((c) => c.tokenCountingMethod === 'api_usage').length;
+    const estimatedTokenCalls = pCalls.length - exactTokenCalls;
 
     const passedTotal = pOutcomes.filter((o) => o.passed).length;
     const passedMath = mathOut.filter((o) => o.passed).length;
@@ -122,6 +142,8 @@ export class TelemetryLedger {
       heliumTokens,
       carbonTokens,
       totalTokens,
+      exactTokenCalls,
+      estimatedTokenCalls,
       weightedCostByRatio,
       breakEvenVsBaselineX,
     };

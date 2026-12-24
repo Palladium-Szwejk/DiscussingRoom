@@ -1,4 +1,4 @@
-> [English README](./README.md) | 简体中文说明
+> [English README](./README.md) | 简体中文说明 | [社区复现排行榜](./community_results/README.md)
 
 # DiscussingRoom 讨论室模型 · 多 Agent 自组织与强化学习演化实验平台
 
@@ -34,37 +34,57 @@
 
 ---
 
-## 立即用多 Agent 自组织结构动手实验
+## 一键复现与动手实验（零依赖）
 
-环境要求：**Node.js >= 20**（零外部依赖，无需 `npm install`）。
+环境要求：**Node.js >= 20**（无需 `npm install`）。**在 [社区复现与证伪排行榜](./community_results/README.md) 上，负面结果与证伪实验享有同等荣誉。**
 
-### 1. 用 15 行代码接入你自己的模型（`Ollama` / `vLLM` / OpenAI 兼容 API）
+### 1. 一条命令复现 `Exp 17`（支持 `Ollama` / `vLLM` / OpenAI 兼容 API）
+
+```bash
+# 先离线演练参数与题目列表（不联网、无需 Key）
+npm run reproduce:exp17 -- --dry-run --tasks=M1,C4 --protocols=P1,P3,P4
+
+# 连接本地 Ollama（自动记录真实 Token、SHA-256 轨迹、Wilson 置信区间与可审计 JSON）
+npm run reproduce:exp17 -- --weak=qwen3:4b --strong=qwen3:32b --provider=ollama --protocols=P1,P3,P4
+
+# 或连接任意 OpenAI 兼容 API（密钥仅在内存中读取，绝不写入日志或提交文件）
+$env:OPENAI_BASE_URL="https://api.example.com/v1"
+$env:OPENAI_API_KEY="sk-..."
+npm run reproduce:exp17 -- --weak=small-model --strong=large-model --provider=custom --protocols=P1,P3,P4
+```
+
+跑完后执行校验，并把终端打印的排行榜表格行贴到 [community_results/README.md](./community_results/README.md) 提 PR 即可：
+
+```bash
+npm run validate:community
+```
+
+### 2. 直接在代码里调用 `createOpenAICompatibleAdapter`
 
 ```js
-import { DiscussingRoomEngine } from './src/engine/index.js';
+import { DiscussingRoomEngine, createOpenAICompatibleAdapter } from './src/engine/index.js';
 import { MATH_TASKS } from './benchmarks/mathTrack.js';
 
+const adapter = createOpenAICompatibleAdapter({
+  baseUrl: 'http://127.0.0.1:11434/v1', // 默认 Ollama；也兼容 vLLM / OpenAI 接口
+  temperature: 0,
+});
+
 const engine = new DiscussingRoomEngine({
-  adapter: {
-    async call({ role, model, prompt, task, stage }) {
-      // 替换为你调用本地 Ollama / vLLM 或云端 API 的 fetch() 实现
-      const reply = await callYourModel({ model, prompt });
-      return { reply, wallClockMs: 0 };
-    },
-  },
-  config: { heliumModel: 'qwen3-4b', carbonModel: 'qwen3-32b' },
+  adapter,
+  config: { heliumModel: 'qwen3:4b', carbonModel: 'qwen3:32b' },
 });
 
 const outcome = await engine.runTask(MATH_TASKS[0], 'P4_discussing_room_engine');
-console.log(outcome);
+console.log(outcome.verifierResult, outcome.escalated, outcome.blackboardStats);
 ```
 
-### 2. 本地零成本运行自组织与协议演化实验
+### 3. 本地零成本运行自组织与协议演化实验（30 秒，无需 API）
 
 ```bash
 npm run serve             # 启动双图交互可视化（http://127.0.0.1:3456）
 npm run bench:check       # 验证双轨 8 道硬基准题唯一性与隔离性
-npm test                  # 运行自动化测试（35 项：确定性、梯度、引擎与报告）
+npm test                  # 运行自动化测试（37 项：确定性、梯度、适配器、引擎与报告）
 
 npm run exp:rl-topo       # Exp 6: 宏观拓扑 REINFORCE 自组织
 npm run exp:dynamic       # Exp 8: 未知图 + 无监督认识论 GRPO 动态重连
@@ -73,14 +93,6 @@ npm run exp:ablation      # Exp 18: 模拟神经元版 P4 六组机制消融
 npm run exp:latent        # Exp 19: 纯 JS 复现 LatentMAS 潜空间通信对照
 npm run exp:boundary      # Exp 20: 认知单元边界与三总线选择性通信
 npm run exp:evolve-proto  # Exp 21: 冻结底座 + Dr.GRPO 让通信协议自行演化
-```
-
-### 3. 提交可审计的外部复现结果（欢迎负结果！）
-
-按 [docs/RESULT_EXCHANGE_SPEC.md](./docs/RESULT_EXCHANGE_SPEC.md) 记录你的模型、硬件、真实 Token 与置信区间，验证后向 `community_results/` 提交 PR：
-
-```bash
-npm run validate:result -- schemas/example_submission_exp17.json
 ```
 
 ---
@@ -118,7 +130,10 @@ npm run validate:result -- schemas/example_submission_exp17.json
 - `src/llmPilotPuzzles.js` & `src/recordExp14Pilot.js` — **Exp 14**：真实大模型实测（`1× Gemini Carbon (High)` vs `4× Gemini Helium (Low)`）
 - `src/noBlackboardExperiments.js` — **Exp 15**：无全局黑板物理替代方案（小世界捷径、跨队 Gossip、窄 GWT 广播瓶颈、零黑板 Gossip）与等算力重检
 - `src/rlModularNeurons.js` — **Exp 16**：完全无黑板 28 神经元模块化回路三因子局部 RL（断联 vs 全连接 vs 4 条长程桥 vs 丘脑中转站）
-- `src/engine/` — **`DiscussingRoom` 多 Agent 核心引擎**（`blackboard.js` 三栏可撤销黑板、`verifier.js` 数学与隔离单测门禁、`ledger.js` 成本/耗时账本、`orchestrator.js` 异构分级调度器）
+- `src/engine/` — **`DiscussingRoom` 多 Agent 核心引擎**（`blackboard.js` 三栏可撤销黑板、`verifier.js` 数学与隔离单测门禁、`ledger.js` 成本/耗时账本、`orchestrator.js` 异构分级调度器、`adapters/openaiCompatible.js` 零依赖 OpenAI/Ollama/vLLM 适配器）
+- `src/runCommunityBench.js` — 一键外部复现运行器（自动生成校验通过的 v1.0 JSON 与排行榜行）
+- `community_results/` — [社区复现与证伪排行榜](./community_results/README.md)
+- `.github/` — GitHub Actions CI（Node 20/22）、复现/基准 Issue 模板与 PR 清单
 - `benchmarks/` — **双轨 8 题原创硬基准**（`mathTrack.js` 4 道数学/组合优化题、`codeTrack.js` + `code_tasks/` 4 个多文件 Node.js 工程排错题、`verifyBenchmarks.js` 唯一性与隔离验证）
 - `src/recordExp17Benchmark.js` — **Exp 17**：真实 `Gemini Carbon (High)` vs `Gemini Helium (Low)` 4 协议真机硬对照与 `VerifierGate` 全量审计
 - `src/exp18AblationNeurons.js` — **Exp 18**：模拟神经元版 `P4` 六组机制消融（A–F + F0/Solo 参考，独立最终验收器）

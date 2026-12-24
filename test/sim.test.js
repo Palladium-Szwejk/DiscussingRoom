@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { runSimulation } from '../src/simulation.js';
 import { runBatch } from '../src/experiments.js';
 import { createDefaultProblemGraph, createProblemGraph, PROBLEM_GRAPH_PRESETS } from '../src/problemGraph.js';
@@ -16,6 +18,7 @@ import {
   VerifierGate,
   TelemetryLedger,
   DiscussingRoomEngine,
+  createOpenAICompatibleAdapter,
 } from '../src/engine/index.js';
 import { MATH_TASKS } from '../benchmarks/mathTrack.js';
 import { CODE_TASKS } from '../benchmarks/codeTrack.js';
@@ -839,5 +842,79 @@ test('Open-source prep: result submission validator, Wilson CI, and path hygiene
 
   const guideText = fs.readFileSync(path.resolve('reports/实验解读.md'), 'utf8');
   assert.ok(!guideText.toLowerCase().includes('d:\\projects\\'));
+});
+
+test('OpenAI-compatible adapter + DiscussingRoomEngine: exact usage tokens, explicit tiers, no key leak', async () => {
+  const secretKey = 'sk-test-secret-do-not-leak-987654';
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      const parsed = JSON.parse(body || '{}');
+      if (parsed.model === 'fail-model') {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: `Invalid key ${secretKey}` }));
+        return;
+      }
+      const isStrong = parsed.model === 'qwen3:32b';
+      const content = isStrong
+        ? '```json\n{"scores":{"ALPHA":634,"BETA":607,"GAMMA":681,"DELTA":621,"EPSILON":759,"ZETA":749},"topPlant":"EPSILON"}\n```'
+        : '```json\n{"scores":{"ALPHA":0,"BETA":0,"GAMMA":0,"DELTA":0,"EPSILON":0,"ZETA":0},"topPlant":"ALPHA"}\n```';
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        choices: [{ message: { content } }],
+        usage: { prompt_tokens: isStrong ? 120 : 40, completion_tokens: isStrong ? 30 : 10 },
+      }));
+    });
+  });
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  try {
+    const adapter = createOpenAICompatibleAdapter({
+      baseUrl: `http://127.0.0.1:${port}/v1`,
+      apiKey: secretKey,
+      timeoutMs: 5000,
+    });
+    const ledger = new TelemetryLedger();
+    const engine = new DiscussingRoomEngine({
+      adapter,
+      ledger,
+      config: { heliumModel: 'qwen3:4b', carbonModel: 'qwen3:32b' },
+    });
+
+    const m4 = MATH_TASKS.find((t) => t.id === 'M4_ops_override_ledger');
+    const out = await engine.runTask(m4, 'P4_discussing_room_engine');
+    assert.equal(out.verifierResult.passed, true);
+    assert.equal(out.escalated, true);
+
+    const summary = ledger.summarizeProtocol('P4_discussing_room_engine');
+    assert.equal(summary.estimatedTokenCalls, 0);
+    assert.ok(summary.exactTokenCalls >= 2);
+    assert.equal(summary.carbonTokens, 150);
+    assert.ok(summary.heliumTokens > 0);
+    assert.equal(JSON.stringify(ledger.calls).includes(secretKey), false);
+
+    // Ensure thrown HTTP error sanitizes leaked API key
+    await assert.rejects(
+      () => adapter.call({ model: 'fail-model', prompt: 'hi' }),
+      (err) => err.message.includes('HTTP 401') && !err.message.includes(secretKey),
+    );
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('Community benchmark CLI: --dry-run validates tasks and protocols offline', () => {
+  const out = execFileSync(
+    process.execPath,
+    ['src/runCommunityBench.js', '--dry-run', '--tasks=M1,C4', '--protocols=P1,P4'],
+    { encoding: 'utf8' },
+  );
+  assert.ok(out.includes('[DRY RUN]'));
+  assert.ok(out.includes('M1_perm9_coupled'));
+  assert.ok(out.includes('C4_kvstore_hidden'));
+  assert.ok(out.includes('P1_carbon_solo_1shot'));
+  assert.ok(out.includes('P4_discussing_room_engine'));
 });
 

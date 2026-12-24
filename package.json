@@ -26,7 +26,9 @@
     "exp:latent": "node src/exp19LatentMAS.js",
     "exp:boundary": "node src/exp20CognitiveBoundary.js",
     "exp:evolve-proto": "node src/exp21ProtocolEvolution.js",
+    "reproduce:exp17": "node src/runCommunityBench.js",
     "validate:result": "node src/validateResultSubmission.js",
+    "validate:community": "node -e \"import fs from 'node:fs'; import path from 'node:path'; import { validateSubmission } from './src/validateResultSubmission.js'; const root='community_results'; let n=0, fail=0; const walk=(d)=>{ if(!fs.existsSync(d)) return; for(const e of fs.readdirSync(d,{withFileTypes:true})){ const p=path.join(d,e.name); if(e.isDirectory() && e.name!=='traces') walk(p); else if(e.isFile() && e.name.endsWith('.json')){ n++; const r=validateSubmission(JSON.parse(fs.readFileSync(p,'utf8'))); if(!r.valid){ console.error('INVALID',p,r.errors); fail++; } else console.log('VALID',p); } } }; walk(root); console.log('Checked '+n+' community submission(s).'); if(fail>0) process.exit(1);\"",
     "report": "node src/generateReport.js && node src/generateGuide.js",
     "guide": "node src/generateGuide.js"
   },

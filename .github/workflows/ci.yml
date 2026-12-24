@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Run unit & determinism test suite
+        run: npm test
+
+      - name: Verify dual-track benchmarks
+        run: npm run bench:check
+
+      - name: Validate archived example submission
+        run: npm run validate:result -- schemas/example_submission_exp17.json
+
+      - name: Validate community result submissions
+        run: npm run validate:community
+
+      - name: Verify community runner CLI dry-run
+        run: npm run reproduce:exp17 -- --dry-run --tasks=M1,C4 --protocols=P1,P3,P4
