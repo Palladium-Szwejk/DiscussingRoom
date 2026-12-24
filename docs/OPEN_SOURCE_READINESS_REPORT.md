@@ -13,7 +13,7 @@
 | `Blueprint.md` | **Updated** — polished, structured English blueprint with Mermaid dual-graph diagram replacing `Graph.jpg` |
 | `Blueprint.zh-CN.md` | **Added** — original hand-written Chinese blueprint preserved verbatim with link to `Blueprint.md` |
 | `Graph.jpg` | **Removed** per maintainer decision (`git rm Graph.jpg`) and excluded from clean orphan branch `release/v0.1.0` history |
-| `logs/` (31 raw files, `15.74 MB`, Exp 1–21) | **Untouched** (`git diff main -- logs/` empty) |
+| `logs/` (32 raw files, `15.74 MB`, Exp 1–21) | **Untouched** (`git diff main -- logs/` empty) |
 | Core simulation / engine code (`src/engine/`, `src/exp*.js`, `src/rl*.js`, `src/miniTransformer.js`) | **Untouched** (no unnecessary refactoring) |
 | `src/generateGuide.js` | **1-line path hygiene edit only** (`d:\Projects\DiscussingRoom` → `DiscussingRoom`) |
 

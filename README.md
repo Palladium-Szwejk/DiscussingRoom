@@ -2,31 +2,128 @@
 
 > **English** | [简体中文 (README.zh-CN.md)](./README.zh-CN.md)
 
-**DiscussingRoom** is a zero-dependency Node.js research repository investigating how bounded computational units form more effective cognitive systems through **communication, organization, feedback, and structural evolution** — alongside a minimal, testable multi-agent orchestration engine (`src/engine/`).
+**DiscussingRoom** is a zero-dependency Node.js research lab and multi-agent orchestration engine (`src/engine/`) investigating one unifying question:
+
+> *"When each unit can observe only a slice, remember only a slice, and process only a slice, what forms of organization enable the whole to accomplish thinking that no single unit can perform alone?"*
+
+---
+
+## Experiment Reports Hub (Start Here)
+
+All 21 experiments and their unmodified raw logs (`logs/`, 32 files, `15.74 MB`) are preserved in full — **including negative and boundary results**. Pick the report that matches your depth and language:
+
+| Report | Audience & Language | What You Will Find |
+|---|---|---|
+| **[reports/RESULTS_HIGHLIGHTS.md](./reports/RESULTS_HIGHLIGHTS.md)** | **English · Executive Summary** | Distilled findings across all 5 research arcs (Exp 1–21), exact verified numbers, honest caveats, and outlook |
+| **[reports/experiment_report.md](./reports/experiment_report.md)** | **中文 · 完整技术统计报告** | Full tables, CIs, ablations, and statistics auto-generated strictly from `logs/` by `src/generateReport.js` |
+| **[reports/实验解读.md](./reports/实验解读.md)** | **中文 · 零门槛教学解读** | Vivid, beginner-friendly walkthrough of what each experiment tested, how the code works, and key takeaways |
+| **[Blueprint.md](./Blueprint.md)** ([中文原稿](./Blueprint.zh-CN.md)) | **Conceptual Origin** | Dual-graph formalism (*Discussion Network* × *ProblemGraph*), revocable blackboard, and spectrum from humans to neurons |
+
+---
+
+## Key Achievements Across 21 Experiments
+
+| Research Arc | Tier | Verified Headline Result | Honest Boundary / Caveat |
+|---|---|---|---|
+| **1. Organization & Revocable Memory** (`Exp 1–5, 10–13`) | `[Sim]` | Holding unit ability fixed (`M=4`), `groups_bridge` hits **100.0%** vs `isolated` **0.0%**; structured BB adds **+44.0pp** at `M=2`; `M=1 → M=2` phase transition jumps **0.0% → 77.5%**; revocable BB + immediate interrupt cuts final false consensus **41.7% → 0.0%**; `ring_structured` holds **51.7%** under 25% Byzantine nodes (`Exp 13b`) | Without a global BB, pure rings collapse to **0.0%** at `N=128` (`Exp 12a`) |
+| **2. Self-Organization & No-BB Circuits** (`Exp 6–9, 15–16`) | `[Sim]` | Three-factor local RL solves staggered tasks without backprop (`Exp 7`); label-free epistemic GRPO beats naive consensus on unseen graphs (`Exp 8`); peer-to-peer gossip rescues `N=128` without global BB (**0.0% → 82.9%**, `Exp 15a`); 2-neuron thalamic relay reaches **84.0%** (`0.0%` traps) at **5.6×–9.9×** efficiency/synapse (`Exp 16`) | Narrow 4-slot broadcast hub saturates to **0.0%**; NL epistemic Goodharting is untested |
+| **3. Live Multi-Agent Engine** (`Exp 14`, `Exp 17`) | `[Live LLM]` | `DiscussingRoomEngine` (`P4`) rescued weak-model multi-file code debugging from **0/4 (`P3`) → 4/4** (**8/8** overall), running **2.13× faster** (`744s` vs `1,585s`) and **-51.2% est. cost** (`10×` ratio) vs solo strong (`P1`), with only `25%` escalation | Small `N=8`; `P1` hit **8/8 ceiling**; `chars/3.8` token estimates; `C2/C3` R2 omitted full source files |
+| **4. Ablation, Latent Space & Boundaries** (`Exp 18–20`) | `[Sim]` | Neural ablation shows revocable BB is the largest lever (**-16.5pp**, `Exp 18`); on sharded private views, `LatentMAS` `D` beats text `C` by **+31.6pp** (`-34.4%` FLOPs, `Exp 19`); modular units (`C3/C4`) beat entangled solo `S0` by **+19.7pp** on transfer (`T4`) and **+32–34pp** on OOD corruption (`T5`), while Three-Bus `C4` saves **35.2% bandwidth** (`Exp 20`) | **Exact iso-FLOP shared-context `B ≈ D`** (`80.8%` vs `82.4%`, n.s.); unaligned hetero weights collapse to **12.4%**; `m=0→3` drifts |
+| **5. Self-Evolving Protocols** (`Exp 21`) | `[Sim]` | Above **frozen** base autoencoders (`baseWeightsUnchanged = true`), Dr.GRPO (`max(0.25, rStd)`) hits **92.8%** acc, **8.41 B** avg payload (**-73.7%** vs `B3`), and **0.8547** net reward — beating all fixed baselines (`B0–B3`) and autonomously rescuing `R4_hard` **31.8% → 77.3% (+45.5pp)** | Toy 6D→8D autoencoders, 5 discrete actions, single training seed |
+
+Full per-experiment breakdown & links: **[reports/RESULTS_HIGHLIGHTS.md](./reports/RESULTS_HIGHLIGHTS.md)**.
+
+---
+
+## Experiment With Multi-Agent Self-Organization
+
+Requires **Node.js >= 20**. Zero `npm install` needed.
+
+### 1. Plug your own models into `DiscussingRoomEngine` (15 lines)
+
+Connect any local model (`Ollama`, `vLLM`) or API endpoint to test `P4_discussing_room_engine` (parallel scouts + `RevocableBlackboard` + `VerifierGate` + sparse escalation) on the dual-track `benchmarks/` suite:
+
+```js
+import { DiscussingRoomEngine } from './src/engine/index.js';
+import { MATH_TASKS } from './benchmarks/mathTrack.js';
+
+const engine = new DiscussingRoomEngine({
+  adapter: {
+    async call({ role, model, prompt, task, stage }) {
+      // Replace with your fetch() call to Ollama / vLLM / OpenAI-compatible API
+      const reply = await callYourModel({ model, prompt });
+      return { reply, wallClockMs: 0 };
+    },
+  },
+  config: { heliumModel: 'qwen3-4b', carbonModel: 'qwen3-32b' },
+});
+
+const outcome = await engine.runTask(MATH_TASKS[0], 'P4_discussing_room_engine');
+console.log(outcome);
+```
+
+### 2. Explore self-organization & protocol evolution locally (no API needed)
+
+```bash
+npm run serve             # Interactive dual-graph visualizer (http://127.0.0.1:3456)
+npm run bench:check       # Verify dual-track 8-task benchmark uniqueness & isolation
+npm test                  # Run full suite (35 checks: determinism, gradients, engine, reports)
+
+npm run exp:rl-topo       # Exp 6:  REINFORCE macro topology evolution
+npm run exp:dynamic       # Exp 8:  Label-free epistemic GRPO with dynamic rewiring
+npm run exp:mod-neurons   # Exp 16: Zero-blackboard 28-neuron modular circuit RL
+npm run exp:ablation      # Exp 18: 6-group neural ablation of P4
+npm run exp:latent        # Exp 19: Pure-JS LatentMAS (iso-FLOP A/B/C/D, sharded, hetero)
+npm run exp:boundary      # Exp 20: Cognitive unit boundaries & Three-Bus routing
+npm run exp:evolve-proto  # Exp 21: Frozen base units + Dr.GRPO self-evolving protocol
+```
+
+### 3. Submit auditable external results (positive OR negative!)
+
+Follow [docs/RESULT_EXCHANGE_SPEC.md](./docs/RESULT_EXCHANGE_SPEC.md) to benchmark your own models and hardware, validate locally, and open a PR under `community_results/`:
+
+```bash
+npm run validate:result -- schemas/example_submission_exp17.json
+```
+
+---
+
+## Future Outlook & Open Research Frontiers (`[Open]`)
+
+DiscussingRoom is designed to be pushed further by independent labs and builders. The five highest-leverage open frontiers are:
+
+1. **Learned Protocol Controllers on Live LLMs (`Exp 21` → `src/engine/`)** — Replace the static escalation heuristic in `src/engine/orchestrator.js` with a lightweight Dr.GRPO Three-Bus controller that dynamically chooses isolation, symbolic blackboard, or latent/strong routing per task.
+2. **Real `4B–8B` `LatentMAS` & Cross-Model Adapters** — Replicate Exp 19's iso-FLOP `B vs D` and sharded `C vs D` tests in PyTorch/vLLM, and train `Hybrid-LatentMAS` adapters to stop heterogeneous-weight collapse (`12.4%`).
+3. **Breaking the `8/8` Solo Ceiling + Live Ablation** — Author `20+`-file coupled repositories where a strong single model fails, pin real tokenizer/billing counts, and isolate `RevocableBlackboard` vs `VerifierGate` vs scouts on live LLMs.
+4. **Anti-Goodharting Epistemic Rewards & Live Byzantine Gossip** — Stress-test label-free rewards against citation stuffing and scale live-LLM gossip/ring resistance to `N = 16–64` agents with 25% adversarial nodes.
+5. **Statistical Hardening** — Add `--seeds=N` multi-seed sweeps across `Exp 18–21` and migrate `src/generateReport.js` from Wald CIs to Wilson score intervals.
+
+**Claimable Tasks** (full specs in [docs/GITHUB_ISSUE_DRAFTS.md](./docs/GITHUB_ISSUE_DRAFTS.md) · research mapping in [docs/RESEARCH_QUESTIONS.md](./docs/RESEARCH_QUESTIONS.md)):
+
+| Issue | Track | Hardware / Difficulty |
+|---|---|---|
+| **#1** Re-run `Exp 17` on pinned open-weight models + real tokenizers | Reproduction | 8–24 GB VRAM · Medium |
+| **#2** Add `20+`-file code benchmarks breaking `8/8` solo ceiling | Benchmark | CPU + LLM calibration · Med–Hard |
+| **#3** Replicate `Exp 19` (`LatentMAS` iso-FLOP `B vs D`) on `4B–8B` LLMs | Research | 16–48 GB VRAM · Hard |
+| **#4** Multi-seed sweeps & Wilson CIs for `Exp 18–21` & report generator | Statistics | CPU only · Good first issue |
+| **#5** Anti-Goodharting natural-language epistemic rewards | RL / Safety | LLM / GPU · Hard |
+| **#6** Live-LLM ablation of `RevocableBlackboard` / `VerifierGate` / scouts | Ablation | API / GPU · Medium |
+| **#7** Cross-model KV adapters (`Hybrid-LatentMAS`) | Research | GPU (PyTorch) · Hard |
+| **#8** Optional Dr.GRPO `ProtocolController` in `src/engine/` | Engine | CPU + LLM · Med–Hard |
+| **#9** Zero-dep `fetch` OpenAI-compatible / Ollama / vLLM adapter | DX / Engine | CPU · Good first issue |
+| **#10** Live-LLM Byzantine / gossip stress test (`N=16–64`) | Security / Scale | High-throughput `vLLM` · Hard |
 
 ---
 
 ## Epistemic Status (Read Before Citing Results)
 
-This repository deliberately preserves its entire idea evolution and **raw historical logs (`logs/`, Exp 1–21)** without cherry-picking. Every finding belongs to one of three distinct evidence tiers:
-
 | Tier | Experiments | What It Actually Is | What You Should **Not** Infer |
 |---|---|---|---|
 | **1. Deterministic Simulation** | Exp 1–13, 15–16, 18–21 (19 exps) | Symbolic dual-graph sandbox, local-RL micro-neurons, pure-JS MLPs, and an 8,640-param Transformer | Do not extrapolate percentages directly to production LLMs, biological brains, or human teams. |
 | **2. Small-N Live LLM Pilot / Benchmark** | Exp 14 (`N=3`), Exp 17 (`N=8`) | Real blind subagent runs using preview tiers (`Gemini Carbon (High)` vs `Gemini Helium (Low)`) with estimated token counts (`chars / 3.8`) | Small sample size, ceiling accuracy (`8/8` for solo strong model), and non-billing token estimates. |
-| **3. Unverified Hypotheses** | Listed in [docs/RESEARCH_QUESTIONS.md](./docs/RESEARCH_QUESTIONS.md) & [docs/GITHUB_ISSUE_DRAFTS.md](./docs/GITHUB_ISSUE_DRAFTS.md) | Real 4B–8B PyTorch `LatentMAS`, `20+`-file repo debugging, natural-language epistemic rewards, live-LLM RL protocol evolution | Not yet empirically established in this repository. |
+| **3. Unverified Hypotheses** | [docs/RESEARCH_QUESTIONS.md](./docs/RESEARCH_QUESTIONS.md) & [docs/GITHUB_ISSUE_DRAFTS.md](./docs/GITHUB_ISSUE_DRAFTS.md) | Real 4B–8B PyTorch `LatentMAS`, `20+`-file repo debugging, natural-language epistemic rewards, live-LLM RL protocol evolution | Not yet empirically established in this repository. |
 
-See [docs/LIMITATIONS.md](./docs/LIMITATIONS.md) for a full audit of statistical caveats and confounding variables.
-
----
-
-## Evolution of Ideas
-
-1. **Origin** — [Blueprint.md](./Blueprint.md) ([简体中文](./Blueprint.zh-CN.md)): two coupled graphs (*Discussion Network* × *ProblemGraph*), bounded memory, revocable shared blackboard, and moving from people → small models → stochastic units → neurons.
-2. **Sandbox & Self-Organization (Exp 1–16)** — organization vs individual capability, false consensus traps, capability degradation, REINFORCE/GRPO/three-factor local RL, scaling laws (`N=1..256`), Byzantine nodes, paradigm shifts, and blackboard-free alternatives (gossip, sparse bridges, thalamic relay).
-3. **Engine & Dual-Track Live Benchmark (Exp 17)** — `src/engine/` (`RevocableBlackboard`, `VerifierGate`, `TelemetryLedger`, `DiscussingRoomEngine`) tested against `benchmarks/` (4 math + 4 multi-file Node.js tasks).
-4. **4-Stage Roadmap (Exp 18–21, [ROADMAP.md](./ROADMAP.md))** — P4 mechanism ablation (`Exp 18`), faithful pure-JS `LatentMAS` reproduction (`Exp 19`), cognitive unit boundaries & Three-Bus selective communication (`Exp 20`), and self-evolving protocols above frozen base units via Dr.GRPO (`Exp 21`).
-5. **Narrative Reports (Chinese)** — [reports/experiment_report.md](./reports/experiment_report.md) (technical statistics generated strictly from `logs/`) and [reports/实验解读.md](./reports/实验解读.md) (beginner-friendly guide).
+See [docs/LIMITATIONS.md](./docs/LIMITATIONS.md) for the full audit of statistical caveats and confounding variables.
 
 ---
 
@@ -37,7 +134,7 @@ See [docs/LIMITATIONS.md](./docs/LIMITATIONS.md) for a full audit of statistical
 | 1–5 | Sim | Topology, memory × blackboard, false consensus, degradation, multi-graph | `src/runDeepExperiments.js` | Symbolic graph sandbox; free global blackboard |
 | 6 | Sim | REINFORCE topology/weight/bias evolution | `src/rlTopology.js` | Fixed 10-node graph |
 | 7 | Sim | 12-neuron three-factor local RL (no backprop) + lesions | `src/rlNeurons.js` | Toy staggered AND+trap task |
-| 8 | Sim | Label-free epistemic GRPO with dynamic rewiring | `src/rlDynamicRoom.js` | Epistemic count easy to compute on graphs, hard in NL |
+| 8 | Sim | Label-free epistemic GRPO with dynamic rewiring | `src/rlDynamicRoom.js` | Epistemic count easy on graphs, hard in NL |
 | 9 | Sim | Unsupervised predictive pretraining + sparse binary GRPO | `src/rlNeuronsUnsup.js` | Toy neuron task |
 | 10–11 | Sim | Scaling `N=1..64` & small teams vs single large unit | `src/scalingExperiments.js` | Free global blackboard assumption |
 | 12–13 | Sim | Local/hierarchical BB, noise, iso-compute, Byzantine, goal shift | `src/realismExperiments.js` | Synthetic cost ratios |
@@ -50,58 +147,24 @@ See [docs/LIMITATIONS.md](./docs/LIMITATIONS.md) for a full audit of statistical
 | 20 | Sim | Cognitive unit boundaries & Three-Bus selective routing (`S0, C1–C4`) | `src/exp20CognitiveBoundary.js` | Synthetic 6D streams; single seed |
 | 21 | Sim | Frozen base autoencoders + Dr.GRPO self-evolving protocol | `src/exp21ProtocolEvolution.js` | 6D→8D AEs; 5 discrete protocol actions; single seed |
 
-Full per-experiment reproducibility details live in [docs/REPRODUCIBILITY.md](./docs/REPRODUCIBILITY.md).
-
----
-
-## Quick Start (Zero Dependencies)
-
-Requires **Node.js >= 20**. No `npm install` is needed.
-
-```bash
-# Run automated test suite (determinism, invariants, gradient checks, report checks)
-npm test
-
-# Verify dual-track benchmark uniqueness and patch isolation
-npm run bench:check
-
-# Validate an external result submission against the v1.0 schema
-npm run validate:result -- schemas/example_submission_exp17.json
-
-# Launch the interactive dual-graph visualizer (http://127.0.0.1:3456)
-npm run serve
-
-# Re-run Exp 1-13 & 15-16 (Exp 18-21 have individual scripts below)
-npm run exp:all
-npm run exp:ablation      # Exp 18
-npm run exp:latent        # Exp 19
-npm run exp:boundary      # Exp 20
-npm run exp:evolve-proto  # Exp 21
-
-# Regenerate both reports strictly from logs/
-npm run report
-```
+Full reproducibility instructions live in [docs/REPRODUCIBILITY.md](./docs/REPRODUCIBILITY.md).
 
 ---
 
 ## Repository Structure
 
 - `Blueprint.md`, `Blueprint.zh-CN.md`, `ROADMAP.md` — structured English blueprint (with Mermaid dual-graph diagram), original Chinese blueprint, and Exp 18–21 roadmap.
+- `reports/` — **[RESULTS_HIGHLIGHTS.md](./reports/RESULTS_HIGHLIGHTS.md)** (English executive summary), **[experiment_report.md](./reports/experiment_report.md)** (full Chinese technical report), and **[实验解读.md](./reports/实验解读.md)** (plain-language Chinese guide).
 - `src/` — zero-dependency simulation core, RL trainers, mini-Transformer, `src/engine/` multi-agent orchestrator, report generators, and result validator.
 - `benchmarks/` — 4 exact math tasks (`mathTrack.js`) and 4 multi-file Node.js debugging tasks (`code_tasks/`).
-- `logs/` — unmodified raw experimental records for Exp 1–21 (`15.74 MB`, 31 files).
-- `reports/` — generated technical report (`experiment_report.md`) and plain-language Chinese guide (`实验解读.md`).
+- `logs/` — unmodified raw experimental records for Exp 1–21 (`15.74 MB`, 32 files).
 - `public/` — zero-dependency browser visualizer served by `src/server.js`.
 - `schemas/` — v1.0 Experiment Result Exchange JSON Schema and worked example.
 - `docs/` — [RESEARCH_QUESTIONS.md](./docs/RESEARCH_QUESTIONS.md), [REPRODUCIBILITY.md](./docs/REPRODUCIBILITY.md), [LIMITATIONS.md](./docs/LIMITATIONS.md), [RELATED_WORK.md](./docs/RELATED_WORK.md), [RESULT_EXCHANGE_SPEC.md](./docs/RESULT_EXCHANGE_SPEC.md), [GITHUB_ISSUE_DRAFTS.md](./docs/GITHUB_ISSUE_DRAFTS.md), [OPEN_SOURCE_READINESS_REPORT.md](./docs/OPEN_SOURCE_READINESS_REPORT.md).
-- `test/sim.test.js` — Node built-in test runner suite.
+- `test/sim.test.js` — Node built-in test runner suite (`35` checks).
 
----
+## Contributing & License
 
-## Contributing & Community Results
-
-External reproductions on open-weight models, real hardware, and larger benchmarks are especially welcome — including negative results. See [CONTRIBUTING.md](./CONTRIBUTING.md), [docs/RESULT_EXCHANGE_SPEC.md](./docs/RESULT_EXCHANGE_SPEC.md), and claimable tasks in [docs/GITHUB_ISSUE_DRAFTS.md](./docs/GITHUB_ISSUE_DRAFTS.md).
-
-## License
+External reproductions, harder benchmarks, and negative results are all welcome — see [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 Released under the [MIT License](./LICENSE) (`Copyright (c) 2026 zikroudeshh and DiscussingRoom Contributors`). See [docs/OPEN_SOURCE_READINESS_REPORT.md](./docs/OPEN_SOURCE_READINESS_REPORT.md) for pre-release audit notes regarding logs and documentation.
