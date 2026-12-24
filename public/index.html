@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DiscussingRoom · 双图讨论室验证器</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">DR</span>
+        <div>
+          <h1>DiscussingRoom 讨论室验证器</h1>
+          <p class="subtitle">固定个体能力 · 对比连接拓扑、发言规则、记忆容量与公共黑板</p>
+        </div>
+      </div>
+
+      <div class="playback">
+        <button id="btn-play" class="btn btn-primary" type="button">播放</button>
+        <button id="btn-step" class="btn" type="button">单步</button>
+        <button id="btn-reset" class="btn" type="button">重算</button>
+        <button id="btn-batch" class="btn btn-accent" type="button">30次批量对比</button>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="模型参数">
+      <label class="field">
+        <span>问题图</span>
+        <select id="cfg-problem">
+          <option value="synthesis_with_trap">三分支合成 + 单陷阱 (17节点)</option>
+          <option value="multi_trap_maze">双桥接 + 双陷阱迷宫 (21节点)</option>
+          <option value="deep_serial_chain">深层串行接力链 (14节点)</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>拓扑结构</span>
+        <select id="cfg-topology">
+          <option value="groups_bridge">分组+桥接 (groups_bridge)</option>
+          <option value="all_to_all">全互通 (all_to_all)</option>
+          <option value="ring">环形近邻 (ring)</option>
+          <option value="star_leader">中心主持 (star_leader)</option>
+          <option value="isolated">孤立思考 (isolated)</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>交流节奏</span>
+        <select id="cfg-rhythm">
+          <option value="continuous">持续讨论</option>
+          <option value="intermittent">间歇 (3独思/2讨论)</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>发言顺序</span>
+        <select id="cfg-speaking">
+          <option value="novelty_priority">新颖度优先</option>
+          <option value="free_competition">自由竞争</option>
+          <option value="round_robin">轮流发言</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>打断机制</span>
+        <select id="cfg-interrupt">
+          <option value="immediate_interrupt">即时插话</option>
+          <option value="wait_turn">等待轮到</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>公共黑板</span>
+        <select id="cfg-blackboard">
+          <option value="structured">结构化 (共识+假设+撤销)</option>
+          <option value="consensus_only">仅共识 (不可撤销)</option>
+          <option value="off">关闭</option>
+        </select>
+      </label>
+
+      <label class="field field-sm">
+        <span>记忆 M</span>
+        <input id="cfg-memory" type="number" min="2" max="6" value="4" />
+      </label>
+
+      <label class="field field-sm">
+        <span>Seed</span>
+        <input id="cfg-seed" type="number" min="1" max="999999" value="42" />
+      </label>
+
+      <label class="field field-sm">
+        <span>速度</span>
+        <input id="cfg-speed" type="range" min="1" max="10" value="4" />
+      </label>
+    </section>
+
+    <section class="timeline-bar">
+      <span id="phase-badge" class="badge badge-talk">TALK</span>
+      <input id="tick-slider" type="range" min="0" max="80" value="0" aria-label="时间步" />
+      <span id="tick-label" class="mono">t = 0 / 80</span>
+    </section>
+
+    <main class="workspace">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>讨论网络 (Discussion Network)</h2>
+          <span class="hint">节点大小 = 传入信任 · 光环 = 涌现领导 · 虚线橙 = 伪共识锚定</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-network" viewBox="0 0 600 380" role="img" aria-label="讨论网络图"></svg>
+          <div id="net-tooltip" class="tooltip hidden"></div>
+        </div>
+        <div class="blackboard" id="blackboard-panel">
+          <div class="bb-col">
+            <div class="bb-title">当前共识 (Consensus)</div>
+            <div id="bb-consensus" class="bb-chips"></div>
+          </div>
+          <div class="bb-col">
+            <div class="bb-title">未决假设 (Hypotheses)</div>
+            <div id="bb-hypotheses" class="bb-chips"></div>
+          </div>
+          <div class="bb-col">
+            <div class="bb-title">异议与撤销 (Dissent / Revoked)</div>
+            <div id="bb-dissent" class="bb-chips"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>问题图 (ProblemGraph)</h2>
+          <span class="hint">中心为真目标 GOAL · 右下 F* 为伪共识陷阱 · X1 为低显著度桥接</span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="svg-problem" viewBox="0 0 600 450" role="img" aria-label="问题图"></svg>
+          <div id="prob-tooltip" class="tooltip hidden"></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot dot-undisc"></i>未触及</span>
+          <span><i class="dot dot-active"></i>探索中</span>
+          <span><i class="dot dot-cons"></i>黑板共识</span>
+          <span><i class="dot dot-trap"></i>错误/陷阱</span>
+          <span><i class="dot dot-revoked"></i>已撤销</span>
+          <span><i class="dot dot-goal"></i>真目标</span>
+        </div>
+      </section>
+    </main>
+
+    <section class="metrics-strip" id="metrics-strip"></section>
+
+    <section class="log-panel">
+      <div class="panel-header">
+        <h2>当步事件流 (Events)</h2>
+        <span class="hint">展示发言、打断、推导与黑板更新（已隐藏常规黑板读取）</span>
+      </div>
+      <div id="event-log" class="event-log mono"></div>
+    </section>
+
+    <div id="batch-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="batch-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="batch-title">30 次同种子批量对比</h3>
+          <button id="btn-close-modal" class="btn" type="button">关闭</button>
+        </div>
+        <p class="modal-note">
+          在浏览器本地运行与 Node 实验完全相同的 <code>src/simulation.js</code> 引擎，固定个体能力，对比当前配置与 3 组基线。
+        </p>
+        <div id="batch-results"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

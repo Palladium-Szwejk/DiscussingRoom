@@ -1,0 +1,206 @@
+{
+  "experiment": "exp18_simulated_neuron_ablation",
+  "zeroLiveLlmCalls": true,
+  "stdCount": 200,
+  "hardCount": 200,
+  "totalTrialsPerGroup": 400,
+  "moduleCosts": {
+    "scout": 1,
+    "weakFull": 2,
+    "weakSynth": 2,
+    "strong": 20
+  },
+  "moduleLatencies": {
+    "scout": 1,
+    "weakFull": 2,
+    "weakSynth": 2,
+    "strong": 8
+  },
+  "baseModuleStats": {
+    "weakScoutLocalAcc": 0.9306,
+    "weakScoutModeAcc": 1,
+    "weakFullExactMatch": 0.175,
+    "weakSynthWithCleanHintsExactMatch": 0.3225,
+    "strongWithCleanHintsExactMatch": 0.53
+  },
+  "summaries": {
+    "A_full_P4": {
+      "n": 400,
+      "exactMatchRate": 0.6125,
+      "ci95": 0.0477,
+      "stdExactMatchRate": 0.615,
+      "hardExactMatchRate": 0.61,
+      "bitAccuracy": 0.8891,
+      "localAcc": 0.9287,
+      "ifaceAcc": 0.8662,
+      "coupledAcc": 0.8325,
+      "escalationRate": 0.7275,
+      "avgRevocations": 1.383,
+      "avgVerifierCalls": 1.995,
+      "avgCost": 28.85,
+      "avgLatency": 12.14
+    },
+    "B_no_strong_escalation": {
+      "n": 400,
+      "exactMatchRate": 0.5675,
+      "ci95": 0.0486,
+      "stdExactMatchRate": 0.62,
+      "hardExactMatchRate": 0.515,
+      "bitAccuracy": 0.8866,
+      "localAcc": 0.9237,
+      "ifaceAcc": 0.85,
+      "coupledAcc": 0.8488,
+      "escalationRate": 0,
+      "avgRevocations": 1.33,
+      "avgVerifierCalls": 1.897,
+      "avgCost": 9.4,
+      "avgLatency": 6.4
+    },
+    "C_no_revocable_bb": {
+      "n": 400,
+      "exactMatchRate": 0.4475,
+      "ci95": 0.0487,
+      "stdExactMatchRate": 0.475,
+      "hardExactMatchRate": 0.42,
+      "bitAccuracy": 0.8672,
+      "localAcc": 0.9219,
+      "ifaceAcc": 0.835,
+      "coupledAcc": 0.79,
+      "escalationRate": 0.795,
+      "avgRevocations": 0,
+      "avgVerifierCalls": 1,
+      "avgCost": 21.9,
+      "avgLatency": 9.36
+    },
+    "D_no_process_verifier": {
+      "n": 400,
+      "exactMatchRate": 0.5275,
+      "ci95": 0.0489,
+      "stdExactMatchRate": 0.545,
+      "hardExactMatchRate": 0.51,
+      "bitAccuracy": 0.8722,
+      "localAcc": 0.9225,
+      "ifaceAcc": 0.8387,
+      "coupledAcc": 0.805,
+      "escalationRate": 0.9975,
+      "avgRevocations": 0,
+      "avgVerifierCalls": 0,
+      "avgCost": 25.95,
+      "avgLatency": 10.98
+    },
+    "E_no_isolated_scouts": {
+      "n": 400,
+      "exactMatchRate": 0.54,
+      "ci95": 0.0488,
+      "stdExactMatchRate": 0.555,
+      "hardExactMatchRate": 0.525,
+      "bitAccuracy": 0.8706,
+      "localAcc": 0.915,
+      "ifaceAcc": 0.84,
+      "coupledAcc": 0.8125,
+      "escalationRate": 0.705,
+      "avgRevocations": 1.48,
+      "avgVerifierCalls": 2.02,
+      "avgCost": 27.9,
+      "avgLatency": 13.56
+    },
+    "F_full_ctx_simple_serial": {
+      "n": 400,
+      "exactMatchRate": 0.2,
+      "ci95": 0.0392,
+      "stdExactMatchRate": 0.24,
+      "hardExactMatchRate": 0.16,
+      "bitAccuracy": 0.7928,
+      "localAcc": 0.875,
+      "ifaceAcc": 0.725,
+      "coupledAcc": 0.6963,
+      "escalationRate": 0,
+      "avgRevocations": 0,
+      "avgVerifierCalls": 0,
+      "avgCost": 6,
+      "avgLatency": 6
+    },
+    "F0_lossy_serial_ref": {
+      "n": 400,
+      "exactMatchRate": 0.0875,
+      "ci95": 0.0277,
+      "stdExactMatchRate": 0.085,
+      "hardExactMatchRate": 0.09,
+      "bitAccuracy": 0.7406,
+      "localAcc": 0.88,
+      "ifaceAcc": 0.5162,
+      "coupledAcc": 0.6863,
+      "escalationRate": 0,
+      "avgRevocations": 0,
+      "avgVerifierCalls": 0,
+      "avgCost": 6,
+      "avgLatency": 6
+    },
+    "Solo_Strong_ref": {
+      "n": 400,
+      "exactMatchRate": 0.3625,
+      "ci95": 0.0471,
+      "stdExactMatchRate": 0.38,
+      "hardExactMatchRate": 0.345,
+      "bitAccuracy": 0.8522,
+      "localAcc": 0.9169,
+      "ifaceAcc": 0.8187,
+      "coupledAcc": 0.7562,
+      "escalationRate": 0,
+      "avgRevocations": 0,
+      "avgVerifierCalls": 0,
+      "avgCost": 20,
+      "avgLatency": 8
+    }
+  },
+  "deltasVsA": {
+    "A_full_P4": {
+      "accDropPp": 0,
+      "costDiff": 0,
+      "latencyDiff": 0
+    },
+    "B_no_strong_escalation": {
+      "accDropPp": 4.5,
+      "costDiff": -19.45,
+      "latencyDiff": -5.74
+    },
+    "C_no_revocable_bb": {
+      "accDropPp": 16.5,
+      "costDiff": -6.95,
+      "latencyDiff": -2.78
+    },
+    "D_no_process_verifier": {
+      "accDropPp": 8.5,
+      "costDiff": -2.9,
+      "latencyDiff": -1.16
+    },
+    "E_no_isolated_scouts": {
+      "accDropPp": 7.25,
+      "costDiff": -0.95,
+      "latencyDiff": 1.42
+    },
+    "F_full_ctx_simple_serial": {
+      "accDropPp": 41.25,
+      "costDiff": -22.85,
+      "latencyDiff": -6.14
+    },
+    "F0_lossy_serial_ref": {
+      "accDropPp": 52.5,
+      "costDiff": -22.85,
+      "latencyDiff": -6.14
+    },
+    "Solo_Strong_ref": {
+      "accDropPp": 25,
+      "costDiff": -8.85,
+      "latencyDiff": -4.14
+    }
+  },
+  "decomposition": {
+    "contextIntegrityGain_F_minus_F0_pp": 11.25,
+    "weakOrgGain_B_minus_F_pp": 36.75,
+    "strongEscalationGain_A_minus_B_pp": 4.5,
+    "blackboardGain_A_minus_C_pp": 16.5,
+    "verifierFeedbackGain_A_minus_D_pp": 8.5,
+    "isolationGain_A_minus_E_pp": 7.25
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "discussing-room-sim",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Minimal verification program and dual-graph visualizer for the DiscussingRoom model (Blueprint.md).",
+  "scripts": {
+    "sim": "node src/experiments.js",
+    "trace": "node src/trace.js",
+    "test": "node --test test/sim.test.js",
+    "serve": "node src/server.js",
+    "exp:all": "node src/runAllSuite.js",
+    "exp:deep": "node src/runDeepExperiments.js",
+    "exp:rl-topo": "node src/rlTopology.js",
+    "exp:rl-neuron": "node src/rlNeurons.js",
+    "exp:dynamic": "node src/rlDynamicRoom.js",
+    "exp:neuron-pretrain": "node src/rlNeuronsUnsup.js",
+    "exp:scale": "node src/scalingExperiments.js",
+    "exp:realism": "node src/realismExperiments.js",
+    "exp:nobb": "node src/noBlackboardExperiments.js",
+    "exp:mod-neurons": "node src/rlModularNeurons.js",
+    "bench:check": "node benchmarks/verifyBenchmarks.js",
+    "exp:engine-record": "node src/recordExp17Benchmark.js",
+    "exp:ablation": "node src/exp18AblationNeurons.js",
+    "exp:latent": "node src/exp19LatentMAS.js",
+    "exp:boundary": "node src/exp20CognitiveBoundary.js",
+    "exp:evolve-proto": "node src/exp21ProtocolEvolution.js",
+    "validate:result": "node src/validateResultSubmission.js",
+    "report": "node src/generateReport.js && node src/generateGuide.js",
+    "guide": "node src/generateGuide.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

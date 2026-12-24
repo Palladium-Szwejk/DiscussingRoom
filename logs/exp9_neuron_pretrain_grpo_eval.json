@@ -1,0 +1,55 @@
+{
+  "testCount": 400,
+  "testSeed": 99000,
+  "pretrainEpisodes": 2000,
+  "shortBatches": 400,
+  "longBatches": 1500,
+  "groupSize": 8,
+  "results": {
+    "untrained_biased": {
+      "accuracy": 0.355,
+      "trueGoalRecall": 0.5802,
+      "falseTrapRate": 1,
+      "activeEdges": 81,
+      "totalPossibleEdges": 81,
+      "density": 1,
+      "trapToOutWeight": 1.05
+    },
+    "unsup_predictive_only": {
+      "accuracy": 0.53,
+      "trueGoalRecall": 1,
+      "falseTrapRate": 1,
+      "activeEdges": 81,
+      "totalPossibleEdges": 81,
+      "density": 1,
+      "trapToOutWeight": 0.316
+    },
+    "binary_grpo_short": {
+      "accuracy": 0.705,
+      "trueGoalRecall": 1,
+      "falseTrapRate": 0.6982,
+      "activeEdges": 49,
+      "totalPossibleEdges": 81,
+      "density": 0.605,
+      "trapToOutWeight": 0.99
+    },
+    "pretrain_plus_binary_grpo": {
+      "accuracy": 1,
+      "trueGoalRecall": 1,
+      "falseTrapRate": 0,
+      "activeEdges": 48,
+      "totalPossibleEdges": 81,
+      "density": 0.593,
+      "trapToOutWeight": 0.097
+    },
+    "binary_grpo_long": {
+      "accuracy": 0.9,
+      "trueGoalRecall": 1,
+      "falseTrapRate": 0.2367,
+      "activeEdges": 43,
+      "totalPossibleEdges": 81,
+      "density": 0.531,
+      "trapToOutWeight": 1.265
+    }
+  }
+}

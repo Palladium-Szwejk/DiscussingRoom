@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.0.0",
+  "submissionId": "exp17-p4-baseline-archive",
+  "submittedAt": "2026-12-24T04:45:00Z",
+  "experimentId": "exp17",
+  "epistemicTier": "live_llm_benchmark",
+  "environment": {
+    "os": "Windows",
+    "cpu": "Host environment (not recorded during original live run)",
+    "gpu": null,
+    "vramGB": null,
+    "runtime": "Node.js v24.18.0",
+    "gitCommitSha": "299e978",
+    "repoDirty": false
+  },
+  "models": [
+    {
+      "alias": "weak_tier",
+      "provider": "antigravity-preview",
+      "modelId": "Gemini Helium (Low)",
+      "parameterCount": null,
+      "quantization": null,
+      "openWeights": false,
+      "weightsHash": null
+    },
+    {
+      "alias": "strong_tier",
+      "provider": "antigravity-preview",
+      "modelId": "Gemini Carbon (High)",
+      "parameterCount": null,
+      "quantization": null,
+      "openWeights": false,
+      "weightsHash": null
+    }
+  ],
+  "protocol": {
+    "id": "P4_discussing_room_engine",
+    "description": "Parallel isolated scouts + 3-column RevocableBlackboard + VerifierGate + sparse strong-tier escalation",
+    "hyperparameters": {
+      "maxEscalations": 1,
+      "earlyStopOnPass": true,
+      "escalationRateObserved": 0.25,
+      "totalRevocationsObserved": 2
+    }
+  },
+  "benchmark": {
+    "suiteId": "discussingroom-dual-track-v1",
+    "taskCount": 8,
+    "seeds": [],
+    "splitIntegrityNote": "Blind subagents with zero filesystem/search tool access; spoiler comments removed from c1-c4 before live execution."
+  },
+  "metrics": {
+    "accuracy": 1.0,
+    "wilsonCi95": {
+      "low": 0.6756,
+      "high": 1.0
+    },
+    "taskScores": {
+      "M1_perm9_coupled": 1.0,
+      "M2_state_routing_14": 1.0,
+      "M3_crypt_tuple6": 1.0,
+      "M4_ops_override_ledger": 1.0,
+      "C1_ledger_engine": 1.0,
+      "C2_dag_scheduler": 1.0,
+      "C3_mini_query_engine": 1.0,
+      "C4_kvstore_hidden": 1.0
+    },
+    "totalTokensIn": null,
+    "totalTokensOut": null,
+    "tokenCountingMethod": "char_estimate",
+    "wallClockMsTotal": 744000,
+    "commBytesTotal": 75578,
+    "peakMemoryBytes": null,
+    "estimatedCostUsd": null,
+    "escalationRate": 0.25
+  },
+  "audit": {
+    "verifierCommand": "npm run exp:engine-record",
+    "verifierExitCode": 0,
+    "rawTraceSha256": "42a8abc6fadffad5e772cf3b75fd62fede80f6bae947892af476e38d8e3c05f9",
+    "rawTraceUri": "logs/exp17_engine_benchmark.json",
+    "reproducibleWithoutApiKeys": true,
+    "knownConfounds": [
+      "Small task count (N=8); solo strong baseline P1 also achieved 8/8 (ceiling effect).",
+      "Subagent API does not expose billing tokens; tokens were estimated as chars / 3.8 (15,018 weak + 4,871 strong).",
+      "Closed preview model aliases (Gemini Helium Low / Carbon High) lack public weights hashes.",
+      "P4 Round-2 prompts on C2/C3 omitted original source files, causing drift caught by VerifierGate and repaired by Round-3 Carbon escalation; C4 included full source files and passed 12/12 on Round 2 with 0 Carbon calls."
+    ]
+  }
+}

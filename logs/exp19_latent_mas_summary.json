@@ -1,0 +1,380 @@
+{
+  "experiment": "exp19_latent_mas",
+  "timestamp": "2026-12-23T14:26:31.654Z",
+  "runtime": "Node.js v24.18.0",
+  "implementation": "Pure-JS MiniLatentTransformer (L=2, d=20, H=4, dFF=40, untied W_in/W_out, exact KV cache & ridge W_a)",
+  "zeroLiveLlmCalls": true,
+  "dataset": {
+    "trainCount": 450,
+    "testCount": 250,
+    "taskName": "3-shard multi-attribute evidence integration (coarse bucket + fine nuance majority)",
+    "chanceAccuracy": 0.125,
+    "nlBottleneckTheoryCapSharded": 0.5,
+    "seed": 2026190
+  },
+  "modelA": {
+    "seed": 2026191,
+    "epochs": 14,
+    "batchSize": 16,
+    "numTrainInstances": 450,
+    "numTrainSequences": 3510,
+    "paramCount": 8640,
+    "paramBytesFP32": 34560,
+    "trainWallMs": 48036.8,
+    "initialLoss": 0.6654,
+    "finalLoss": 0.0494,
+    "epochLosses": [
+      0.6654,
+      0.2806,
+      0.1831,
+      0.1382,
+      0.1207,
+      0.1029,
+      0.086,
+      0.0705,
+      0.0667,
+      0.059,
+      0.0537,
+      0.0506,
+      0.0495,
+      0.0494
+    ],
+    "alignment": {
+      "lambda": 0.01,
+      "meanInNorm": 1.6501,
+      "meanCosineSim": 0.7913,
+      "rawHiddenCosineSim": -0.0145
+    }
+  },
+  "modelB": {
+    "seed": 2026192,
+    "epochs": 14,
+    "batchSize": 16,
+    "numTrainInstances": 450,
+    "numTrainSequences": 3510,
+    "paramCount": 8640,
+    "paramBytesFP32": 34560,
+    "trainWallMs": 44534.5,
+    "initialLoss": 0.6636,
+    "finalLoss": 0.0517,
+    "epochLosses": [
+      0.6636,
+      0.3328,
+      0.2566,
+      0.1749,
+      0.1534,
+      0.1277,
+      0.0887,
+      0.0782,
+      0.0689,
+      0.0609,
+      0.0561,
+      0.0536,
+      0.0517,
+      0.0517
+    ],
+    "alignment": {
+      "lambda": 0.01,
+      "meanInNorm": 1.5918,
+      "meanCosineSim": 0.7537,
+      "rawHiddenCosineSim": 0.0953
+    }
+  },
+  "fiveQuestions": [
+    {
+      "id": "Q1",
+      "question": "模型究竟传递了什么数据？",
+      "answer": "LatentMAS 不传递离散文字词元，而是在每个智能体完成 m 步自回归“潜思考”（隐状态 h_t 经对齐矩阵 W_a 投回输入空间）后，把所有 Transformer 层的 KV 缓存（past_key_values，形状为 [nLayers, 2, nKvHeads, seqLen, dHead]）作为共享潜工作记忆直接移交。"
+    },
+    {
+      "id": "Q2",
+      "question": "接收模型如何利用发送模型的内部状态？",
+      "answer": "接收模型把上游传来的各层 KV 缓存按层拼接到自己的 past_key_values 接口中，后续前向注意力（Self-Attention）直接对这些历史 Key/Value 做点积检索与加权求和，无需把上游输出重新分词编码；且每个连续潜向量先通过免训练岭回归矩阵 W_a = (W_out^T W_out + λI)^{-1} W_out^T W_in 并重缩放到输入嵌入平均范数，防止直接回灌造成分布偏移（OOD）。"
+    },
+    {
+      "id": "Q3",
+      "question": "潜空间推理如何进行多轮迭代？",
+      "answer": "单智能体内部将最后一层隐状态 h_t 映射为 e_{t+1} = norm_rescale(h_t W_a) 后直接跳过 lm_head/softmax，作为下一步输入嵌入继续推进 m 步并不断追加到 KV 缓存；多智能体之间则按顺序（Sequential）或层级（Hierarchical）串联，每个智能体在继承上游 KV 缓存的基础上再写入自身角色提示与 m 步潜思考，直至最终输出层才经 lm_head 解码为自然语言答案。"
+    },
+    {
+      "id": "Q4",
+      "question": "模型之间是否必须具有相同权重？",
+      "answer": "基础版（免训练）LatentMAS 要求所有智能体共享相同架构与相同权重，这样各层的 K/V 与隐空间坐标系才天然互通。若混用独立训练或不同架构的异构权重而无额外对齐适配器，跨层 KV 缓存会严重失配导致性能崩溃（见实验 19c 的 D_hetero_unaligned）；异构协作需像 Hybrid-LatentMAS 那样额外训练轻量对齐层。"
+    },
+    {
+      "id": "Q5",
+      "question": "多个模型之间的计算与单模型连续计算究竟有什么区别？",
+      "answer": "在共享相同完整输入、相同权重、相同总步数 m 与相同角色提示长度的严格等预算条件下，多模型顺序 LatentMAS 的底层张量运算几乎等价于“单模型连续潜思考 + 中途插入角色提示词”。只有当各智能体拥有不同观测视角（分片私有输入）、不同专用角色/工具、或独立并行分支再合并工作记忆时，分布式多模型结构才会产生超越单模型连续计算的真实增量。"
+    }
+  ],
+  "summaries": {
+    "A_single_nl": {
+      "n": 250,
+      "accuracy": 0.988,
+      "ci95": 0.0135,
+      "avgLatencyMs": 0.5332,
+      "avgFlops": 206080,
+      "avgForwardSteps": 14,
+      "avgCommBytesFP32": 0,
+      "avgCommBytesFP16": 0,
+      "peakMemBytesFP32": 4480,
+      "avgKvLenFinal": 14
+    },
+    "B_single_latent": {
+      "n": 250,
+      "accuracy": 0.808,
+      "ci95": 0.0488,
+      "avgLatencyMs": 0.4931,
+      "avgFlops": 202240,
+      "avgForwardSteps": 14,
+      "avgCommBytesFP32": 0,
+      "avgCommBytesFP16": 0,
+      "peakMemBytesFP32": 4480,
+      "avgKvLenFinal": 14
+    },
+    "C_multi_nl": {
+      "n": 250,
+      "accuracy": 0.996,
+      "ci95": 0.0078,
+      "avgLatencyMs": 0.9283,
+      "avgFlops": 393600,
+      "avgForwardSteps": 28,
+      "avgCommBytesFP32": 12,
+      "avgCommBytesFP16": 12,
+      "peakMemBytesFP32": 4160,
+      "avgKvLenFinal": 13
+    },
+    "D_multi_latent": {
+      "n": 250,
+      "accuracy": 0.824,
+      "ci95": 0.0472,
+      "avgLatencyMs": 0.5361,
+      "avgFlops": 202240,
+      "avgForwardSteps": 14,
+      "avgCommBytesFP32": 5440,
+      "avgCommBytesFP16": 2720,
+      "peakMemBytesFP32": 4480,
+      "avgKvLenFinal": 14
+    },
+    "C_sharded_nl": {
+      "n": 250,
+      "accuracy": 0.44,
+      "ci95": 0.0615,
+      "avgLatencyMs": 0.6899,
+      "avgFlops": 308320,
+      "avgForwardSteps": 22,
+      "avgCommBytesFP32": 12,
+      "avgCommBytesFP16": 12,
+      "peakMemBytesFP32": 3520,
+      "avgKvLenFinal": 11
+    },
+    "D_sharded_latent": {
+      "n": 250,
+      "accuracy": 0.756,
+      "ci95": 0.0532,
+      "avgLatencyMs": 0.476,
+      "avgFlops": 202240,
+      "avgForwardSteps": 14,
+      "avgCommBytesFP32": 4480,
+      "avgCommBytesFP16": 2240,
+      "peakMemBytesFP32": 4480,
+      "avgKvLenFinal": 14
+    },
+    "D_modelB_ref": {
+      "n": 250,
+      "accuracy": 0.708,
+      "ci95": 0.0564,
+      "avgLatencyMs": 0.5354,
+      "avgFlops": 202240,
+      "avgForwardSteps": 14,
+      "avgCommBytesFP32": 5440,
+      "avgCommBytesFP16": 2720,
+      "peakMemBytesFP32": 4480,
+      "avgKvLenFinal": 14
+    },
+    "D_hetero_unaligned": {
+      "n": 250,
+      "accuracy": 0.124,
+      "ci95": 0.0409,
+      "avgLatencyMs": 0.4833,
+      "avgFlops": 202240,
+      "avgForwardSteps": 14,
+      "avgCommBytesFP32": 5440,
+      "avgCommBytesFP16": 2720,
+      "peakMemBytesFP32": 4480,
+      "avgKvLenFinal": 14
+    },
+    "D_no_Wa": {
+      "n": 250,
+      "accuracy": 0.596,
+      "ci95": 0.0608,
+      "avgLatencyMs": 0.5219,
+      "avgFlops": 197440,
+      "avgForwardSteps": 14,
+      "avgCommBytesFP32": 5440,
+      "avgCommBytesFP16": 2720,
+      "peakMemBytesFP32": 4480,
+      "avgKvLenFinal": 14
+    }
+  },
+  "bVsDVerdict": {
+    "B_accuracy": 0.808,
+    "D_accuracy": 0.824,
+    "delta_D_minus_B_pp": 1.6,
+    "combinedCi95_pp": 6.79,
+    "flopsRatio_D_over_B": 1,
+    "commBytesFP32_D": 5440,
+    "commBytesFP32_B": 0,
+    "dExceedsBStatistically": false,
+    "interpretation": "在共享完整输入、相同权重与严格等 FLOPs（202240 vs 202240）条件下，D 与 B 准确率无显著差异（+1.6pp，95% 合成 CI ±6.79pp），而 D 额外付出了 5440 B (FP32) / 2720 B (FP16) 的 KV 缓存通信开销。这支持关键假设：若输入和权重完全相同，LatentMAS 的收益主要来自连续潜空间思考本身，而非“拆成多个 Agent”的分布式结构。"
+  },
+  "latentStepsSweep": [
+    {
+      "mPerStage": 0,
+      "totalLatentSteps": 0,
+      "extrapolation": false,
+      "B_single_latent": {
+        "n": 250,
+        "accuracy": 0.988,
+        "ci95": 0.0135,
+        "avgLatencyMs": 0.2302,
+        "avgFlops": 109600,
+        "avgForwardSteps": 8,
+        "avgCommBytesFP32": 0,
+        "avgCommBytesFP16": 0,
+        "peakMemBytesFP32": 2560,
+        "avgKvLenFinal": 8
+      },
+      "D_multi_latent": {
+        "n": 250,
+        "accuracy": 0.98,
+        "ci95": 0.0174,
+        "avgLatencyMs": 0.2723,
+        "avgFlops": 109600,
+        "avgForwardSteps": 8,
+        "avgCommBytesFP32": 3520,
+        "avgCommBytesFP16": 1760,
+        "peakMemBytesFP32": 2560,
+        "avgKvLenFinal": 8
+      }
+    },
+    {
+      "mPerStage": 1,
+      "totalLatentSteps": 3,
+      "extrapolation": false,
+      "B_single_latent": {
+        "n": 250,
+        "accuracy": 0.852,
+        "ci95": 0.044,
+        "avgLatencyMs": 0.3045,
+        "avgFlops": 155200,
+        "avgForwardSteps": 11,
+        "avgCommBytesFP32": 0,
+        "avgCommBytesFP16": 0,
+        "peakMemBytesFP32": 3520,
+        "avgKvLenFinal": 11
+      },
+      "D_multi_latent": {
+        "n": 250,
+        "accuracy": 0.832,
+        "ci95": 0.0463,
+        "avgLatencyMs": 0.4904,
+        "avgFlops": 155200,
+        "avgForwardSteps": 11,
+        "avgCommBytesFP32": 4480,
+        "avgCommBytesFP16": 2240,
+        "peakMemBytesFP32": 3520,
+        "avgKvLenFinal": 11
+      }
+    },
+    {
+      "mPerStage": 2,
+      "totalLatentSteps": 6,
+      "extrapolation": false,
+      "B_single_latent": {
+        "n": 250,
+        "accuracy": 0.808,
+        "ci95": 0.0488,
+        "avgLatencyMs": 0.4127,
+        "avgFlops": 202240,
+        "avgForwardSteps": 14,
+        "avgCommBytesFP32": 0,
+        "avgCommBytesFP16": 0,
+        "peakMemBytesFP32": 4480,
+        "avgKvLenFinal": 14
+      },
+      "D_multi_latent": {
+        "n": 250,
+        "accuracy": 0.824,
+        "ci95": 0.0472,
+        "avgLatencyMs": 0.4712,
+        "avgFlops": 202240,
+        "avgForwardSteps": 14,
+        "avgCommBytesFP32": 5440,
+        "avgCommBytesFP16": 2720,
+        "peakMemBytesFP32": 4480,
+        "avgKvLenFinal": 14
+      }
+    },
+    {
+      "mPerStage": 3,
+      "totalLatentSteps": 9,
+      "extrapolation": true,
+      "B_single_latent": {
+        "n": 250,
+        "accuracy": 0.68,
+        "ci95": 0.0578,
+        "avgLatencyMs": 0.5662,
+        "avgFlops": 250720,
+        "avgForwardSteps": 17,
+        "avgCommBytesFP32": 0,
+        "avgCommBytesFP16": 0,
+        "peakMemBytesFP32": 5440,
+        "avgKvLenFinal": 17
+      },
+      "D_multi_latent": {
+        "n": 250,
+        "accuracy": 0.66,
+        "ci95": 0.0587,
+        "avgLatencyMs": 0.5601,
+        "avgFlops": 250720,
+        "avgForwardSteps": 17,
+        "avgCommBytesFP32": 6400,
+        "avgCommBytesFP16": 3200,
+        "peakMemBytesFP32": 5440,
+        "avgKvLenFinal": 17
+      }
+    }
+  ],
+  "qwen3_8b_extrapolation": [
+    {
+      "seqLen": 512,
+      "kvBytesBf16": 75497472,
+      "kvMB_Bf16": 72,
+      "approxTextBytes": 1024,
+      "bandwidthMultipleVsText": 73728
+    },
+    {
+      "seqLen": 1024,
+      "kvBytesBf16": 150994944,
+      "kvMB_Bf16": 144,
+      "approxTextBytes": 1024,
+      "bandwidthMultipleVsText": 147456
+    },
+    {
+      "seqLen": 2048,
+      "kvBytesBf16": 301989888,
+      "kvMB_Bf16": 288,
+      "approxTextBytes": 1024,
+      "bandwidthMultipleVsText": 294912
+    },
+    {
+      "seqLen": 4096,
+      "kvBytesBf16": 603979776,
+      "kvMB_Bf16": 576,
+      "approxTextBytes": 1024,
+      "bandwidthMultipleVsText": 589824
+    }
+  ],
+  "totalWallMs": 94750.3
+}

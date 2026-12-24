@@ -1,0 +1,97 @@
+{
+  "neurons": 28,
+  "timesteps": 7,
+  "episodes": 18000,
+  "testCount": 400,
+  "testSeed": 168000,
+  "results": {
+    "disconnected_modules": {
+      "untrained": {
+        "accuracy": 0.275,
+        "meanReward": -0.0154,
+        "trueGoalRecall": 0.5238,
+        "falseTrapRate": 1,
+        "initialEdges": 237,
+        "survivingEdges": 237,
+        "density": 1,
+        "accuracyPer100Synapses": 11.6
+      },
+      "trained": {
+        "accuracy": 0.475,
+        "meanReward": 0.0259,
+        "trueGoalRecall": 0,
+        "falseTrapRate": 0,
+        "initialEdges": 237,
+        "survivingEdges": 1,
+        "density": 0.004,
+        "accuracyPer100Synapses": 4750
+      }
+    },
+    "all_to_all_dense": {
+      "untrained": {
+        "accuracy": 0.4,
+        "meanReward": -0.0614,
+        "trueGoalRecall": 0.7619,
+        "falseTrapRate": 1,
+        "initialEdges": 573,
+        "survivingEdges": 573,
+        "density": 1,
+        "accuracyPer100Synapses": 6.98
+      },
+      "trained": {
+        "accuracy": 0.8775,
+        "meanReward": 0.0677,
+        "trueGoalRecall": 1,
+        "falseTrapRate": 0.2579,
+        "initialEdges": 573,
+        "survivingEdges": 105,
+        "density": 0.183,
+        "accuracyPer100Synapses": 83.57
+      }
+    },
+    "sparse_bridge_axons": {
+      "untrained": {
+        "accuracy": 0.4,
+        "meanReward": -0.0429,
+        "trueGoalRecall": 0.7619,
+        "falseTrapRate": 1,
+        "initialEdges": 241,
+        "survivingEdges": 241,
+        "density": 1,
+        "accuracyPer100Synapses": 16.6
+      },
+      "trained": {
+        "accuracy": 0.83,
+        "meanReward": 0.4293,
+        "trueGoalRecall": 1,
+        "falseTrapRate": 0.3579,
+        "initialEdges": 241,
+        "survivingEdges": 10,
+        "density": 0.041,
+        "accuracyPer100Synapses": 830
+      }
+    },
+    "thalamic_relay_hub": {
+      "untrained": {
+        "accuracy": 0.475,
+        "meanReward": 0.0366,
+        "trueGoalRecall": 0,
+        "falseTrapRate": 0,
+        "initialEdges": 275,
+        "survivingEdges": 275,
+        "density": 1,
+        "accuracyPer100Synapses": 17.27
+      },
+      "trained": {
+        "accuracy": 0.84,
+        "meanReward": 0.4707,
+        "trueGoalRecall": 0.6952,
+        "falseTrapRate": 0,
+        "initialEdges": 275,
+        "survivingEdges": 18,
+        "density": 0.065,
+        "accuracyPer100Synapses": 466.67
+      }
+    }
+  }
+}

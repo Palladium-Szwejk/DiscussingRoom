@@ -1,0 +1,387 @@
+{
+  "experiment": "exp21_protocol_evolution",
+  "timestamp": "2026-12-23T14:51:39.112Z",
+  "runtime": "Node.js v24.18.0",
+  "zeroLiveLlmCalls": true,
+  "baseUnitsPretrainMse": [
+    0.00066,
+    0.00048,
+    0.00037
+  ],
+  "baseChecksumBefore": "-253.9726076339",
+  "baseChecksumAfter": "-253.9726076339",
+  "baseWeightsUnchanged": true,
+  "config": {
+    "pretrainCount": 600,
+    "pretrainEpochs": 22,
+    "warmupSteps": 2200,
+    "grpoUpdates": 1400,
+    "episodesPerUpdate": 8,
+    "groupSize": 4,
+    "testPerRegime": 300,
+    "lambdaBw": 0.26,
+    "lambdaR2": 0.05,
+    "chanceAccuracy": 0.25
+  },
+  "protocols": {
+    "B0_unadapted_raw_freeze": {
+      "name": "B0_unadapted_raw_freeze",
+      "overallAccuracy": 0.1867,
+      "overallAvgBytes": 32,
+      "overallAvgReward": -0.0733,
+      "perRegime": {
+        "R1_isolate_local": {
+          "n": 300,
+          "accuracy": 0.1567,
+          "avgBytes": 32,
+          "avgReward": -0.1033,
+          "round2Rate": 0
+        },
+        "R2_symbolic_blackboard": {
+          "n": 300,
+          "accuracy": 0.1333,
+          "avgBytes": 32,
+          "avgReward": -0.1267,
+          "round2Rate": 0
+        },
+        "R3_directed_latent": {
+          "n": 300,
+          "accuracy": 0.2167,
+          "avgBytes": 32,
+          "avgReward": -0.0433,
+          "round2Rate": 0
+        },
+        "R4_feedback_rewire": {
+          "n": 300,
+          "accuracy": 0.24,
+          "avgBytes": 32,
+          "avgReward": -0.02,
+          "round2Rate": 0
+        }
+      },
+      "actionDistByRegime": {
+        "R1_isolate_local": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "R2_symbolic_blackboard": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "R3_directed_latent": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "R4_feedback_rewire": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "emergentMetrics": null
+    },
+    "B1_fixed_isolate": {
+      "name": "B1_fixed_isolate",
+      "overallAccuracy": 0.6317,
+      "overallAvgBytes": 0,
+      "overallAvgReward": 0.6317,
+      "perRegime": {
+        "R1_isolate_local": {
+          "n": 300,
+          "accuracy": 1,
+          "avgBytes": 0,
+          "avgReward": 1,
+          "round2Rate": 0
+        },
+        "R2_symbolic_blackboard": {
+          "n": 300,
+          "accuracy": 0.54,
+          "avgBytes": 0,
+          "avgReward": 0.54,
+          "round2Rate": 0
+        },
+        "R3_directed_latent": {
+          "n": 300,
+          "accuracy": 0.58,
+          "avgBytes": 0,
+          "avgReward": 0.58,
+          "round2Rate": 0
+        },
+        "R4_feedback_rewire": {
+          "n": 300,
+          "accuracy": 0.4067,
+          "avgBytes": 0,
+          "avgReward": 0.4067,
+          "round2Rate": 0
+        }
+      },
+      "actionDistByRegime": {
+        "R1_isolate_local": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "R2_symbolic_blackboard": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "R3_directed_latent": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "R4_feedback_rewire": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "emergentMetrics": null
+    },
+    "B2_fixed_green_sym": {
+      "name": "B2_fixed_green_sym",
+      "overallAccuracy": 0.8,
+      "overallAvgBytes": 6,
+      "overallAvgReward": 0.7512,
+      "perRegime": {
+        "R1_isolate_local": {
+          "n": 300,
+          "accuracy": 0.9633,
+          "avgBytes": 6,
+          "avgReward": 0.9146,
+          "round2Rate": 0
+        },
+        "R2_symbolic_blackboard": {
+          "n": 300,
+          "accuracy": 0.9967,
+          "avgBytes": 6,
+          "avgReward": 0.9479,
+          "round2Rate": 0
+        },
+        "R3_directed_latent": {
+          "n": 300,
+          "accuracy": 0.5933,
+          "avgBytes": 6,
+          "avgReward": 0.5446,
+          "round2Rate": 0
+        },
+        "R4_feedback_rewire": {
+          "n": 300,
+          "accuracy": 0.6467,
+          "avgBytes": 6,
+          "avgReward": 0.5979,
+          "round2Rate": 0
+        }
+      },
+      "actionDistByRegime": {
+        "R1_isolate_local": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "R2_symbolic_blackboard": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "R3_directed_latent": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "R4_feedback_rewire": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "emergentMetrics": null
+    },
+    "B3_fixed_full_latent": {
+      "name": "B3_fixed_full_latent",
+      "overallAccuracy": 0.8292,
+      "overallAvgBytes": 32,
+      "overallAvgReward": 0.5692,
+      "perRegime": {
+        "R1_isolate_local": {
+          "n": 300,
+          "accuracy": 0.9933,
+          "avgBytes": 32,
+          "avgReward": 0.7333,
+          "round2Rate": 0
+        },
+        "R2_symbolic_blackboard": {
+          "n": 300,
+          "accuracy": 0.9367,
+          "avgBytes": 32,
+          "avgReward": 0.6767,
+          "round2Rate": 0
+        },
+        "R3_directed_latent": {
+          "n": 300,
+          "accuracy": 0.7367,
+          "avgBytes": 32,
+          "avgReward": 0.4767,
+          "round2Rate": 0
+        },
+        "R4_feedback_rewire": {
+          "n": 300,
+          "accuracy": 0.65,
+          "avgBytes": 32,
+          "avgReward": 0.39,
+          "round2Rate": 0
+        }
+      },
+      "actionDistByRegime": {
+        "R1_isolate_local": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "R2_symbolic_blackboard": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "R3_directed_latent": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "R4_feedback_rewire": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "emergentMetrics": null
+    },
+    "E1_rl_evolved_protocol": {
+      "name": "E1_rl_evolved_protocol",
+      "overallAccuracy": 0.9275,
+      "overallAvgBytes": 8.41,
+      "overallAvgReward": 0.8547,
+      "perRegime": {
+        "R1_isolate_local": {
+          "n": 300,
+          "accuracy": 1,
+          "avgBytes": 0,
+          "avgReward": 1,
+          "round2Rate": 0
+        },
+        "R2_symbolic_blackboard": {
+          "n": 300,
+          "accuracy": 0.9967,
+          "avgBytes": 6,
+          "avgReward": 0.9479,
+          "round2Rate": 0
+        },
+        "R3_directed_latent": {
+          "n": 300,
+          "accuracy": 0.8333,
+          "avgBytes": 16,
+          "avgReward": 0.7033,
+          "round2Rate": 0
+        },
+        "R4_feedback_rewire": {
+          "n": 300,
+          "accuracy": 0.88,
+          "avgBytes": 11.65,
+          "avgReward": 0.7676,
+          "round2Rate": 0.3533
+        }
+      },
+      "actionDistByRegime": {
+        "R1_isolate_local": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "R2_symbolic_blackboard": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "R3_directed_latent": [
+          0,
+          0,
+          0.51,
+          0.49,
+          0
+        ],
+        "R4_feedback_rewire": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "emergentMetrics": {
+        "r1IsolateRate": 1,
+        "r2GreenSymRate": 1,
+        "r3DirectedRoutingAcc": 1,
+        "r4EasyEarlyStopRate": 0.9932,
+        "r4HardR2LatentRewireRate": 1,
+        "r4HardR2FullRewireRate": 0,
+        "r4Round2ActionDist": [
+          0,
+          0,
+          0.009,
+          0.991,
+          0
+        ],
+        "r4HardR1Acc": 0.3182,
+        "r4HardFinalAcc": 0.7727,
+        "r4HardRescueGain_pp": 45.5
+      }
+    }
+  },
+  "compressionProbes": {
+    "symCodeCoarseBitAcc": 1,
+    "symCodeContinuousR2": 0.1145,
+    "latCodeContinuousR2": 0.9903
+  },
+  "bandwidthSavingVsB3Pct": 73.7,
+  "totalWallMs": 3268.1
+}

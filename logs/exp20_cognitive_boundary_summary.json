@@ -1,0 +1,561 @@
+{
+  "experiment": "exp20_cognitive_boundary",
+  "timestamp": "2026-12-23T14:39:36.627Z",
+  "runtime": "Node.js v24.18.0",
+  "zeroLiveLlmCalls": true,
+  "dataset": {
+    "trainPerTask": 900,
+    "testPerTask": 300,
+    "probeTrainCount": 240,
+    "transferTrainCount": 60,
+    "oodCorruptSigma": 4,
+    "chanceAccuracy": 0.5,
+    "seed": 202620
+  },
+  "architectures": {
+    "S0_solo_isoparam": {
+      "name": "S0_solo_isoparam",
+      "label": "单模型一体机（等参数基准）",
+      "paramCount": 3217,
+      "avgFlopsPerSample": 6240,
+      "trainStats": {
+        "trainWallMs": 1885.2,
+        "initialLoss": 0.4992,
+        "finalLoss": 0.0021,
+        "epochLosses": [
+          0.4992,
+          0.2494,
+          0.1385,
+          0.1007,
+          0.1025,
+          0.0617,
+          0.0698,
+          0.0563,
+          0.0405,
+          0.0301,
+          0.0274,
+          0.0185,
+          0.0203,
+          0.0129,
+          0.0097,
+          0.0056,
+          0.0038,
+          0.0031,
+          0.0029,
+          0.0027,
+          0.0022,
+          0.0021
+        ]
+      },
+      "transferStats": {
+        "trainWallMs": 67.7,
+        "initialLoss": 2.7817,
+        "finalLoss": 0.2845
+      },
+      "emergentConcepts": {
+        "probeDim": 48,
+        "coarseFactorAcc": 1,
+        "fineFactorR2": 0.9652,
+        "effectiveRank": 5.13
+      },
+      "tasks": {
+        "T1_symbolic_consensus": {
+          "n": 300,
+          "accuracy": 1,
+          "ci95": 0,
+          "avgCommBytesFP32": 0,
+          "blueActivationRate": 0,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T2_latent_sum": {
+          "n": 300,
+          "accuracy": 0.9733,
+          "ci95": 0.0182,
+          "avgCommBytesFP32": 0,
+          "blueActivationRate": 0,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T3_conditional_routing": {
+          "n": 300,
+          "accuracy": 0.95,
+          "ci95": 0.0247,
+          "avgCommBytesFP32": 0,
+          "blueActivationRate": 0,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T5_ood_corrupt": {
+          "n": 300,
+          "accuracy": 0.5933,
+          "ci95": 0.0556,
+          "avgCommBytesFP32": 0,
+          "blueActivationRate": 0,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T4_transfer_novel": {
+          "n": 300,
+          "accuracy": 0.59,
+          "ci95": 0.0557,
+          "avgCommBytesFP32": 0,
+          "blueActivationRate": 0,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        }
+      },
+      "summary": {
+        "avgT123Accuracy": 0.9744,
+        "avgT123CommBytesFP32": 0,
+        "t4TransferAccuracy": 0.59,
+        "t5OodAccuracy": 0.5933,
+        "oodRetentionRatio": 0.6245,
+        "t3Rsi": null
+      }
+    },
+    "C1_low_coupling": {
+      "name": "C1_low_coupling",
+      "label": "低耦合：独立单元 + 绿板符号 (6 B)",
+      "paramCount": 1087,
+      "avgFlopsPerSample": 1968,
+      "trainStats": {
+        "trainWallMs": 1256.2,
+        "initialLoss": 0.577,
+        "finalLoss": 0.0831,
+        "epochLosses": [
+          0.577,
+          0.5453,
+          0.5037,
+          0.4306,
+          0.3399,
+          0.2593,
+          0.2113,
+          0.1782,
+          0.1588,
+          0.1463,
+          0.1333,
+          0.1188,
+          0.1139,
+          0.1095,
+          0.1046,
+          0.0996,
+          0.0952,
+          0.0909,
+          0.0879,
+          0.0866,
+          0.0852,
+          0.0831
+        ]
+      },
+      "transferStats": {
+        "trainWallMs": 48.2,
+        "initialLoss": 1.1435,
+        "finalLoss": 0.0997
+      },
+      "emergentConcepts": {
+        "probeDim": 8,
+        "coarseFactorAcc": 1,
+        "fineFactorR2": 0.9849,
+        "effectiveRank": 1.89
+      },
+      "tasks": {
+        "T1_symbolic_consensus": {
+          "n": 300,
+          "accuracy": 0.9233,
+          "ci95": 0.0301,
+          "avgCommBytesFP32": 6,
+          "blueActivationRate": 0,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T2_latent_sum": {
+          "n": 300,
+          "accuracy": 0.77,
+          "ci95": 0.0476,
+          "avgCommBytesFP32": 6,
+          "blueActivationRate": 0,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T3_conditional_routing": {
+          "n": 300,
+          "accuracy": 0.8033,
+          "ci95": 0.045,
+          "avgCommBytesFP32": 6,
+          "blueActivationRate": 0,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T5_ood_corrupt": {
+          "n": 300,
+          "accuracy": 0.7267,
+          "ci95": 0.0504,
+          "avgCommBytesFP32": 6,
+          "blueActivationRate": 0,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T4_transfer_novel": {
+          "n": 300,
+          "accuracy": 0.63,
+          "ci95": 0.0546,
+          "avgCommBytesFP32": 6,
+          "blueActivationRate": 0,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        }
+      },
+      "summary": {
+        "avgT123Accuracy": 0.8322,
+        "avgT123CommBytesFP32": 6,
+        "t4TransferAccuracy": 0.63,
+        "t5OodAccuracy": 0.7267,
+        "oodRetentionRatio": 0.9046,
+        "t3Rsi": null
+      }
+    },
+    "C2_mid_coupling": {
+      "name": "C2_mid_coupling",
+      "label": "中耦合：静态蓝总线共享表征 (96 B)",
+      "paramCount": 2293,
+      "avgFlopsPerSample": 4288,
+      "trainStats": {
+        "trainWallMs": 2459.3,
+        "initialLoss": 0.5784,
+        "finalLoss": 0.0259,
+        "epochLosses": [
+          0.5784,
+          0.4356,
+          0.2159,
+          0.164,
+          0.1409,
+          0.1132,
+          0.1092,
+          0.1137,
+          0.0787,
+          0.0899,
+          0.0735,
+          0.0589,
+          0.0633,
+          0.0465,
+          0.052,
+          0.0429,
+          0.0396,
+          0.0349,
+          0.0271,
+          0.0281,
+          0.0286,
+          0.0259
+        ]
+      },
+      "transferStats": {
+        "trainWallMs": 102.9,
+        "initialLoss": 2.0111,
+        "finalLoss": 0.0303
+      },
+      "emergentConcepts": {
+        "probeDim": 8,
+        "coarseFactorAcc": 1,
+        "fineFactorR2": 0.9945,
+        "effectiveRank": 2.06
+      },
+      "tasks": {
+        "T1_symbolic_consensus": {
+          "n": 300,
+          "accuracy": 1,
+          "ci95": 0,
+          "avgCommBytesFP32": 96,
+          "blueActivationRate": 1,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T2_latent_sum": {
+          "n": 300,
+          "accuracy": 0.95,
+          "ci95": 0.0247,
+          "avgCommBytesFP32": 96,
+          "blueActivationRate": 1,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T3_conditional_routing": {
+          "n": 300,
+          "accuracy": 0.95,
+          "ci95": 0.0247,
+          "avgCommBytesFP32": 96,
+          "blueActivationRate": 1,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T5_ood_corrupt": {
+          "n": 300,
+          "accuracy": 0.9333,
+          "ci95": 0.0282,
+          "avgCommBytesFP32": 96,
+          "blueActivationRate": 1,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T4_transfer_novel": {
+          "n": 300,
+          "accuracy": 0.7133,
+          "ci95": 0.0512,
+          "avgCommBytesFP32": 96,
+          "blueActivationRate": 1,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        }
+      },
+      "summary": {
+        "avgT123Accuracy": 0.9667,
+        "avgT123CommBytesFP32": 96,
+        "t4TransferAccuracy": 0.7133,
+        "t5OodAccuracy": 0.9333,
+        "oodRetentionRatio": 0.9824,
+        "t3Rsi": null
+      }
+    },
+    "C3_high_coupling": {
+      "name": "C3_high_coupling",
+      "label": "高耦合：紫线动态路由 + 蓝总线门控 (108 B)",
+      "paramCount": 2646,
+      "avgFlopsPerSample": 5184,
+      "trainStats": {
+        "trainWallMs": 2912.6,
+        "initialLoss": 0.5257,
+        "finalLoss": 0.0434,
+        "epochLosses": [
+          0.5257,
+          0.2688,
+          0.2234,
+          0.2005,
+          0.1751,
+          0.1528,
+          0.1536,
+          0.1279,
+          0.127,
+          0.1035,
+          0.0957,
+          0.0799,
+          0.0967,
+          0.071,
+          0.0774,
+          0.066,
+          0.0651,
+          0.0558,
+          0.0508,
+          0.0469,
+          0.0427,
+          0.0434
+        ]
+      },
+      "transferStats": {
+        "trainWallMs": 112.3,
+        "initialLoss": 2.1063,
+        "finalLoss": 0.0458
+      },
+      "emergentConcepts": {
+        "probeDim": 8,
+        "coarseFactorAcc": 1,
+        "fineFactorR2": 0.9951,
+        "effectiveRank": 2.05
+      },
+      "tasks": {
+        "T1_symbolic_consensus": {
+          "n": 300,
+          "accuracy": 1,
+          "ci95": 0,
+          "avgCommBytesFP32": 108,
+          "blueActivationRate": 1,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T2_latent_sum": {
+          "n": 300,
+          "accuracy": 0.9667,
+          "ci95": 0.0203,
+          "avgCommBytesFP32": 108,
+          "blueActivationRate": 1,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T3_conditional_routing": {
+          "n": 300,
+          "accuracy": 0.9467,
+          "ci95": 0.0254,
+          "avgCommBytesFP32": 108,
+          "blueActivationRate": 1,
+          "rsi": 0.2177,
+          "meanActiveGate": 0.4123,
+          "meanInactiveGate": 0.1947
+        },
+        "T5_ood_corrupt": {
+          "n": 300,
+          "accuracy": 0.9133,
+          "ci95": 0.0318,
+          "avgCommBytesFP32": 108,
+          "blueActivationRate": 1,
+          "rsi": 0.219,
+          "meanActiveGate": 0.4082,
+          "meanInactiveGate": 0.1892
+        },
+        "T4_transfer_novel": {
+          "n": 300,
+          "accuracy": 0.7867,
+          "ci95": 0.0464,
+          "avgCommBytesFP32": 108,
+          "blueActivationRate": 1,
+          "rsi": 0.1673,
+          "meanActiveGate": 0.465,
+          "meanInactiveGate": 0.2977
+        }
+      },
+      "summary": {
+        "avgT123Accuracy": 0.9711,
+        "avgT123CommBytesFP32": 108,
+        "t4TransferAccuracy": 0.7867,
+        "t5OodAccuracy": 0.9133,
+        "oodRetentionRatio": 0.9647,
+        "t3Rsi": 0.2177
+      }
+    },
+    "C4_selective_three_bus": {
+      "name": "C4_selective_three_bus",
+      "label": "三总线自适应：紫线按需切绿板(18 B)/蓝总线(108 B)",
+      "paramCount": 2984,
+      "avgFlopsPerSample": 5800,
+      "trainStats": {
+        "trainWallMs": 3754.9,
+        "initialLoss": 0.4357,
+        "finalLoss": 0.0533,
+        "epochLosses": [
+          0.4357,
+          0.235,
+          0.1815,
+          0.1542,
+          0.1466,
+          0.1401,
+          0.1346,
+          0.1284,
+          0.1142,
+          0.1063,
+          0.1048,
+          0.0875,
+          0.1037,
+          0.0855,
+          0.0731,
+          0.07,
+          0.0662,
+          0.0681,
+          0.0587,
+          0.0573,
+          0.0544,
+          0.0533
+        ]
+      },
+      "transferStats": {
+        "trainWallMs": 166.9,
+        "initialLoss": 1.745,
+        "finalLoss": 0.1151
+      },
+      "emergentConcepts": {
+        "probeDim": 8,
+        "coarseFactorAcc": 1,
+        "fineFactorR2": 0.9951,
+        "effectiveRank": 2.05
+      },
+      "tasks": {
+        "T1_symbolic_consensus": {
+          "n": 300,
+          "accuracy": 1,
+          "ci95": 0,
+          "avgCommBytesFP32": 18,
+          "blueActivationRate": 0,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T2_latent_sum": {
+          "n": 300,
+          "accuracy": 0.9567,
+          "ci95": 0.023,
+          "avgCommBytesFP32": 102.6,
+          "blueActivationRate": 0.94,
+          "rsi": null,
+          "meanActiveGate": null,
+          "meanInactiveGate": null
+        },
+        "T3_conditional_routing": {
+          "n": 300,
+          "accuracy": 0.9033,
+          "ci95": 0.0334,
+          "avgCommBytesFP32": 89.4,
+          "blueActivationRate": 0.7933,
+          "rsi": 0.4257,
+          "meanActiveGate": 0.5358,
+          "meanInactiveGate": 0.1102
+        },
+        "T5_ood_corrupt": {
+          "n": 300,
+          "accuracy": 0.9267,
+          "ci95": 0.0295,
+          "avgCommBytesFP32": 87.6,
+          "blueActivationRate": 0.7733,
+          "rsi": 0.4112,
+          "meanActiveGate": 0.532,
+          "meanInactiveGate": 0.1208
+        },
+        "T4_transfer_novel": {
+          "n": 300,
+          "accuracy": 0.6533,
+          "ci95": 0.0539,
+          "avgCommBytesFP32": 53.4,
+          "blueActivationRate": 0.3933,
+          "rsi": 0.3551,
+          "meanActiveGate": 0.5675,
+          "meanInactiveGate": 0.2124
+        }
+      },
+      "summary": {
+        "avgT123Accuracy": 0.9533,
+        "avgT123CommBytesFP32": 70,
+        "t4TransferAccuracy": 0.6533,
+        "t5OodAccuracy": 0.9267,
+        "oodRetentionRatio": 1.0259,
+        "t3Rsi": 0.4257
+      }
+    }
+  },
+  "keyVerdicts": {
+    "isoParamCheck": true,
+    "latentVsSymbolicGainOnT2_pp": 19.7,
+    "c4BlueRateOnT1": 0,
+    "c4BlueRateOnT2": 0.94,
+    "c4BlueRateOnT3": 0.7933,
+    "c4CommSavingVsC3Pct": 35.2,
+    "c3VsS0OnT4Transfer_pp": 19.7,
+    "c4VsS0OnT4Transfer_pp": 6.3,
+    "c3VsS0OnT5Ood_pp": 32,
+    "c4VsS0OnT5Ood_pp": 33.3,
+    "c3VsC2OnT5Ood_pp": -2
+  },
+  "totalWallMs": 13096.3
+}

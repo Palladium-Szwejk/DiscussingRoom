@@ -1,0 +1,21 @@
+# Dependencies and package caches
+node_modules/
+npm-debug.log*
+
+# Local environment / secrets (never commit credentials)
+.env
+.env.*
+!.env.example
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary runtime outputs
+*.tmp
+tmp/
+
+# Note: logs/ IS intentionally tracked so Exp 1-21 raw baseline logs remain auditable.
+# External community submissions should go under community_results/ with large raw traces hosted externally.
